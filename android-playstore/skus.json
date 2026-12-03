@@ -1,0 +1,61 @@
+{
+  "packageName": "com.vantivo.ai",
+  "defaultLanguages": [
+    "en-US",
+    "pt-BR"
+  ],
+  "profitMarginTargetPct": 30,
+  "googlePlayFeePct": 15,
+  "consumableProducts": [
+    {
+      "sku": "mizuki_start_1000",
+      "titlePT": "Mizuki Start (1.000 pts)",
+      "titleEN": "Mizuki Start (1,000 pts)",
+      "webPriceBRL": 10.0,
+      "webPriceUSD": 2.0,
+      "playPriceBRL": 11.9,
+      "playPriceUSD": 2.49,
+      "points": 1000
+    },
+    {
+      "sku": "mizuki_pulse_2600",
+      "titlePT": "Mizuki Pulse (2.600 pts)",
+      "titleEN": "Mizuki Pulse (2,600 pts)",
+      "webPriceBRL": 25.0,
+      "webPriceUSD": 5.0,
+      "playPriceBRL": 29.9,
+      "playPriceUSD": 5.99,
+      "points": 2600
+    },
+    {
+      "sku": "mizuki_neon_5400",
+      "titlePT": "Mizuki Neon (5.400 pts)",
+      "titleEN": "Mizuki Neon (5,400 pts)",
+      "webPriceBRL": 50.0,
+      "webPriceUSD": 10.0,
+      "playPriceBRL": 59.9,
+      "playPriceUSD": 11.99,
+      "points": 5400
+    },
+    {
+      "sku": "mizuki_eclipse_11200",
+      "titlePT": "Mizuki Eclipse (11.200 pts)",
+      "titleEN": "Mizuki Eclipse (11,200 pts)",
+      "webPriceBRL": 100.0,
+      "webPriceUSD": 20.0,
+      "playPriceBRL": 119.9,
+      "playPriceUSD": 23.99,
+      "points": 11200
+    },
+    {
+      "sku": "mizuki_sovereign_29000",
+      "titlePT": "Mizuki Sovereign (29.000 pts)",
+      "titleEN": "Mizuki Sovereign (29,000 pts)",
+      "webPriceBRL": 250.0,
+      "webPriceUSD": 50.0,
+      "playPriceBRL": 299.9,
+      "playPriceUSD": 59.99,
+      "points": 29000
+    }
+  ]
+}

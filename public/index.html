@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#05060a" id="metaThemeColor">
+  <meta name="description" content="Vantivo AI — ChatGPT Luna (Text, Photo & PDF), 1K/2K Studio & Creative Community.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <title>Vantivo AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <style>
+    /* ===== THEME 1: CYBER NEON (DARK LUXURY) ===== */
+    :root, [data-theme="cyber"] {
+      --bg: #05060a;
+      --bg-mesh:
+        radial-gradient(circle at 12% 8%, rgba(0, 255, 204, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(255, 0, 127, 0.09), transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(255, 213, 79, 0.06), transparent 40%);
+      --surface: rgba(13, 15, 24, 0.88);
+      --surface-solid: #0d0f18;
+      --surface-2: rgba(255, 255, 255, 0.035);
+      --input-bg: rgba(5, 6, 11, 0.86);
+      --text: #f1f4fa;
+      --text-muted: #8f96ad;
+      --border: #1e2336;
+      --border-strong: #2e3654;
+      --accent: #00ffcc;
+      --accent-soft: rgba(0, 255, 204, 0.13);
+      --accent-2: #ff007f;
+      --accent-2-soft: rgba(255, 0, 127, 0.14);
+      --gold: #ffd54f;
+      --gold-soft: rgba(255, 213, 79, 0.14);
+      --btn-text: #040509;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
+      --header-bg: rgba(8, 9, 15, 0.86);
+      --code-bg: #040508;
+    }
+
+    /* ===== THEME 2: STUDIO LIGHT (MINIMAL PEARL) ===== */
+    [data-theme="light"] {
+      --bg: #f3f5fa;
+      --bg-mesh:
+        radial-gradient(circle at 10% 8%, rgba(99, 102, 241, 0.10), transparent 38%),
+        radial-gradient(circle at 90% 10%, rgba(225, 29, 72, 0.08), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 42%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-2: #eef1f8;
+      --input-bg: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #5b647a;
+      --border: #dce2ef;
+      --border-strong: #c4cde0;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.10);
+      --accent-2: #e11d48;
+      --accent-2-soft: rgba(225, 29, 72, 0.10);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --btn-text: #ffffff;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --header-bg: rgba(255, 255, 255, 0.88);
+      --code-bg: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* ===== TOP HEADER ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--btn-text);
+      font-size: 1rem;
+      box-shadow: 0 4px 14px var(--accent-soft);
+    }
+
+    .brand-name { font-weight: 900; font-size: 1.05rem; letter-spacing: 0.4px; }
+
+    .nav-bar {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 13px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px var(--accent-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-opt.active {
+      background: var(--surface-solid);
+      color: var(--accent);
+      box-shadow: 0 2px 8px var(--accent-soft);
+    }
+
+    .points-pill {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      color: var(--btn-text);
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-gold { background: linear-gradient(135deg, #ffd54f, #f59e0b); color: #09090d; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #ef4444;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 16px 88px;
+    }
+
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag-accent { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tag-gold { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+
+    /* ===== HOME / ENTRY VIEW ===== */
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 34px 28px;
+      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at 85% 20%, var(--accent-soft), transparent 45%),
+        radial-gradient(circle at 15% 85%, var(--accent-2-soft), transparent 45%),
+        var(--surface);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hero-h1 {
+      font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.6px;
+      margin: 10px 0 12px;
+    }
+    .hero-h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      max-width: 540px;
+      margin-bottom: 22px;
+    }
+
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .hero-stats-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .mini-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      font-size: 0.81rem;
+      gap: 8px;
+    }
+
+    .home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .shortcut-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shortcut-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .shortcut-icon { font-size: 1.55rem; }
+    .shortcut-title { font-weight: 800; font-size: 0.95rem; }
+    .shortcut-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* ===== CHAT IA VIEW ===== */
+    .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+
+    .chat-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-opt {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode-opt.active {
+      background: var(--surface-solid);
+      color: var(--accent);
+      box-shadow: 0 2px 10px var(--accent-soft);
+    }
+
+    .chat-messages {
+      height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 6px 4px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent-2-soft);
+      border: 1px solid rgba(255, 0, 127, 0.25);
+      border-right: 3px solid var(--accent-2);
+    }
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+    .msg pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-size: 0.78rem;
+    }
+    .msg img.msg-photo {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .thought-box {
+      background: var(--surface-solid);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .thought-box summary { cursor: pointer; font-weight: 800; color: var(--accent); }
+
+    .attach-strip {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      align-items: center;
+    }
+    .attach-strip.show { display: flex; }
+
+    .composer-box { display: flex; gap: 8px; align-items: flex-end; }
+    .composer-box textarea { min-height: 44px; max-height: 120px; resize: none; }
+
+    /* ===== STUDIO 1K / 2K + BEFORE/AFTER ===== */
+    .studio-grid { display: grid; grid-template-columns: 390px 1fr; gap: 16px; align-items: start; }
+        .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border); }
+    .preset-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .choice-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .check-row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+    .check-row input { width: auto; accent-color: var(--accent); }
+    @media (max-width: 520px) { .choice-3 { grid-template-columns: 1fr; } }
+    .choice-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .pick-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: all 0.18s;
+    }
+    .pick-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .pick-card.active-gold { border-color: var(--gold); background: var(--gold-soft); }
+    .pick-title { font-size: 0.83rem; font-weight: 800; display: block; }
+    .pick-sub { font-size: 0.7rem; color: var(--text-muted); display: block; margin-top: 2px; }
+
+    .ba-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #000;
+      user-select: none;
+      margin-bottom: 14px;
+    }
+    .ba-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .ba-after { clip-path: inset(0 0 0 50%); }
+    .ba-divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #fff; box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none; }
+    .ba-handle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #000;
+      font-weight: 900; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,0.5); pointer-events: none;
+    }
+    .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 5; }
+    .ba-label {
+      position: absolute; top: 10px; padding: 4px 9px; border-radius: 99px;
+      font-size: 0.68rem; font-weight: 800; background: rgba(0,0,0,0.72); color: #fff; z-index: 3;
+    }
+    .ba-label.left { left: 10px; }
+    .ba-label.right { right: 10px; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .gal-item { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; }
+    .gal-thumb { position: relative; aspect-ratio: 1 / 1; background: #08090e; overflow: hidden; }
+    .gal-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gal-body { padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .gal-prompt { font-size: 0.75rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* ===== SOCIAL FEED & CHAT ===== */
+    .feed-grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+    .post-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .post-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--btn-text); font-weight: 900; display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
+    }
+    .post-img { width: 100%; max-height: 460px; object-fit: cover; border-radius: 12px; margin: 10px 0; border: 1px solid var(--border); }
+    .post-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    /* ===== PACKAGES MIZUKI ===== */
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .pkg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .pkg-card.popular { border-color: var(--accent); box-shadow: 0 0 26px var(--accent-soft); }
+    .pkg-price { font-size: 1.6rem; font-weight: 900; }
+    .pkg-pts { font-size: 0.9rem; font-weight: 800; color: var(--gold); }
+
+    /* ===== MODAL & TOAST ===== */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: var(--surface-solid); border: 1px solid var(--border-strong); border-radius: 18px; max-width: 460px; width: 100%; padding: 22px; max-height: 90vh; overflow-y: auto; }
+
+    .toast {
+      position: fixed; bottom: 76px; right: 18px; background: var(--surface-solid); border: 1px solid var(--accent);
+      color: var(--text); padding: 11px 16px; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+      box-shadow: var(--shadow); z-index: 130; transform: translateY(90px); opacity: 0; transition: all 0.22s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ===== MOBILE BOTTOM BAR ===== */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--header-bg);
+      backdrop-filter: blur(16px); border-top: 1px solid var(--border); padding: 6px 4px; z-index: 60; justify-content: space-around;
+    }
+    .bnav-btn {
+      background: none; border: none; color: var(--text-muted); font-size: 0.66rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; cursor: pointer;
+    }
+    .bnav-btn span.ico { font-size: 1.15rem; }
+    .bnav-btn.active { color: var(--accent); }
+
+    @media (max-width: 980px) {
+      .nav-bar { display: none; }
+      .bottom-nav { display: flex; }
+      .hero-panel, .chat-layout, .studio-grid, .feed-grid { grid-template-columns: 1fr; }
+      .home-grid { grid-template-columns: 1fr 1fr; }
+      .chat-sidebar { display: none; }
+    }
+    @media (max-width: 520px) {
+      .home-grid { grid-template-columns: 1fr; }
+      .hero-panel { padding: 22px 16px; }
+      .brand-name { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="go('home')">
+      <div class="brand-mark">V</div>
+      <div class="brand-name">Vantivo AI</div>
+    </div>
+
+    <nav class="nav-bar" id="topNav">
+      <button class="nav-btn active" data-view="home" onclick="go('home')">🏠 <span data-i18n="nav_home">Home</span></button>
+      <button class="nav-btn" data-view="chat" onclick="go('chat')">💬 <span data-i18n="nav_chat">AI Chat</span></button>
+      <button class="nav-btn" data-view="studio" onclick="go('studio')">🎨 <span>1K / 2K</span></button>
+      <button class="nav-btn" data-view="feed" onclick="go('feed')">🌐 <span data-i18n="nav_feed">Feed</span></button>
+      <button class="nav-btn" data-view="social" onclick="go('social')">📨 <span data-i18n="nav_messages">Messages</span></button>
+      <button class="nav-btn" data-view="packages" onclick="go('packages')">💎 <span>Mizuki</span></button>
+      <button class="nav-btn" data-view="account" onclick="go('account')">👤 <span data-i18n="nav_account">Account</span></button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-pill" title="Language / Idioma">
+        <button class="lang-opt" id="langPtBtn" onclick="setLang('pt')">🇧🇷 PT</button>
+        <button class="lang-opt" id="langEnBtn" onclick="setLang('en')">🇺🇸 EN</button>
+      </div>
+      <button class="btn-ghost" id="themeBtn" onclick="toggleTheme()"></button>
+      <button class="points-pill" onclick="go('packages')">⚡ <span id="hdrPoints">300</span> pts</button>
+      <button class="btn-ghost" onclick="go('setup')" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 1. HOME / ENTRY ==================== -->
+    <section class="view active" id="view-home">
+      <div class="hero-panel">
+        <div>
+          <div class="hero-top-row">
+            <span class="tag tag-accent">ChatGPT Luna • Nano Banana 2.1 • GPT Image 2.6 • Seedream 5.5</span>
+            <div class="lang-pill">
+              <button class="lang-opt" id="heroLangPt" onclick="setLang('pt')">🇧🇷 Português</button>
+              <button class="lang-opt" id="heroLangEn" onclick="setLang('en')">🇺🇸 English</button>
+            </div>
+          </div>
+          <h1 class="hero-h1" id="heroTitleHtml"></h1>
+          <p class="hero-sub" data-i18n="hero_sub"></p>
+          <div class="hero-cta-row">
+            <button class="btn-primary" onclick="go('chat')">💬 <span data-i18n="cta_chat"></span></button>
+            <button class="btn-primary btn-gold" onclick="go('studio')">🎨 <span data-i18n="cta_studio"></span></button>
+            <button class="btn-ghost" onclick="openAuthModal()" id="heroLoginBtn">🔐 <span data-i18n="cta_login"></span></button>
+          </div>
+        </div>
+        <div class="hero-stats-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.86rem;" data-i18n="points_table_title"></strong>
+            <span class="tag tag-gold" id="homePlanTag">Free</span>
+          </div>
+          <div class="mini-stat"><span data-i18n="pt_row_chat"></span><strong>1 / 3 pts</strong></div>
+          <div class="mini-stat"><span data-i18n="pt_row_tools"></span><strong>+2 / +4 pts</strong></div>
+          <div class="mini-stat"><span>🍌 Nano Banana 2.1 (1K / 2K)</span><strong>25 / 40 pts</strong></div>
+          <div class="mini-stat"><span>🟢 GPT Image (1K / 2K)</span><strong>35 / 55 pts</strong></div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="shortcut-card" onclick="go('chat')">
+          <div class="shortcut-icon">💬</div>
+          <div class="shortcut-title" data-i18n="card_chat_t"></div>
+          <div class="shortcut-desc" data-i18n="card_chat_d"></div>
+        </div>
+        <div class="shortcut-card" onclick="go('studio'); setStudioMode('create')">
+          <div class="shortcut-icon">🍌</div>
+          <div class="shortcut-title" data-i18n="card_create_t"></div>
+          <div class="shortcut-desc" data-i18n="card_create_d"></div>
+        </div>
+        <div class="shortcut-card" onclick="go('studio'); setStudioMode('edit')">
+          <div class="shortcut-icon">✨</div>
+          <div class="shortcut-title" data-i18n="card_edit_t"></div>
+          <div class="shortcut-desc" data-i18n="card_edit_d"></div>
+        </div>
+        <div class="shortcut-card" onclick="go('feed')">
+          <div class="shortcut-icon">🌐</div>
+          <div class="shortcut-title" data-i18n="card_feed_t"></div>
+          <div class="shortcut-desc" data-i18n="card_feed_d"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. AI CHAT (CHATGPT LUNA + PHOTO + PDF) ==================== -->
+    <section class="view" id="view-chat">
+      <div class="chat-layout">
+        <div class="card chat-sidebar">
+          <button class="btn-primary" style="width:100%; margin-bottom:12px;" onclick="newChat()">＋ <span data-i18n="new_chat"></span></button>
+          <div style="font-size:0.72rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;" data-i18n="conversations"></div>
+          <div id="chatHistoryList" style="display:flex; flex-direction:column; gap:6px; max-height:440px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
+          <div class="chat-topbar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>ChatGPT Luna</strong>
+              <div class="mode-switch">
+                <button class="mode-opt active" id="modeFast" onclick="setChatMode('fast')"></button>
+                <button class="mode-opt" id="modeThink" onclick="setChatMode('think')"></button>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="chatPersona" style="width:auto; padding:6px 10px; font-size:0.78rem;"></select>
+              <button class="btn-ghost" onclick="clearChat()">🗑️</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatBox"></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <button class="btn-ghost" style="font-size:0.73rem;" onclick="document.getElementById('chatPhotoInput').click()" id="btnAttachPhoto"></button>
+            <button class="btn-ghost" style="font-size:0.73rem;" onclick="document.getElementById('chatPdfInput').click()" id="btnAttachPdf"></button>
+            <button class="btn-ghost" style="font-size:0.73rem;" onclick="toggleCreatePdfMode()" id="btnCreatePdfToggle"></button>
+            <button class="btn-ghost" style="font-size:0.73rem;" onclick="startVoiceInput()" id="btnVoiceInput"></button>
+            <button class="btn-ghost" style="font-size:0.73rem;" onclick="presetPdfPrompt('resume')" id="chipResumePdf"></button>
+            <button class="btn-ghost" style="font-size:0.73rem;" onclick="presetPdfPrompt('contract')" id="chipContractPdf"></button>
+          </div>
+
+          <div class="attach-strip" id="chatAttachStrip">
+            <img id="chatPhotoThumb" style="display:none; height:44px; border-radius:8px; border:1px solid var(--accent);">
+            <span id="chatAttachLabel" style="font-size:0.78rem; font-weight:700;"></span>
+            <button class="btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="clearChatAttachments()" data-i18n="remove"></button>
+          </div>
+
+          <input type="file" id="chatPhotoInput" accept="image/*" style="display:none" onchange="onChatPhoto(event)">
+          <input type="file" id="chatPdfInput" accept=".pdf,.docx,.txt,.md,.csv,.json,application/pdf,text/plain" style="display:none" onchange="onChatPdf(event)">
+
+          <div class="composer-box">
+            <textarea id="chatInput" rows="1" onkeydown="onChatKey(event)"></textarea>
+            <button class="btn-primary" id="chatSendBtn" onclick="sendChat()"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 1K / 2K STUDIO ==================== -->
+    <section class="view" id="view-studio">
+      <div class="studio-grid">
+        <div class="card">
+          <div class="section-title">
+            <span>🎨 <span data-i18n="studio_title"></span></span>
+            <span class="tag tag-gold" id="studioCostTag">25 pts</span>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div class="mode-switch" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
+              <button class="mode-opt active" id="btnModeCreate" onclick="setStudioMode('create')"></button>
+              <button class="mode-opt" id="btnModeEdit" onclick="setStudioMode('edit')"></button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:0.72rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;" data-i18n="engine_label"></div>
+            <div class="choice-3">
+              <button class="pick-card active-gold" id="engNano" onclick="setStudioEngine('nano-banana-2.1')">
+                <span class="pick-title">🍌 Nano 2.1</span>
+                <span class="pick-sub" id="nanoPriceSub"></span>
+              </button>
+              <button class="pick-card" id="engGpt" onclick="setStudioEngine('gpt-image')">
+                <span class="pick-title">🟢 GPT 2.6</span>
+                <span class="pick-sub" id="gptPriceSub"></span>
+              </button>
+              <button class="pick-card" id="engSeedream" onclick="setStudioEngine('seedream-5.5')">
+                <span class="pick-title">🌊 Seedream 5.5</span>
+                <span class="pick-sub" id="seedreamPriceSub"></span>
+              </button>
+            </div>
+          </div>
+
+          <label class="check-row" id="seedreamTransRow" style="display:none;">
+            <input type="checkbox" id="seedreamTransparent">
+            <span data-i18n="transparent_bg"></span>
+          </label>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:0.72rem; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between;">
+              <span data-i18n="res_label"></span>
+              <span id="studioDimLabel" style="color:var(--accent);">1024 × 1024 px</span>
+            </div>
+            <div class="choice-2">
+              <button class="pick-card active" id="res1k" onclick="setStudioRes('1k')">
+                <span class="pick-title" data-i18n="res_1k_t"></span>
+                <span class="pick-sub" data-i18n="res_1k_d"></span>
+              </button>
+              <button class="pick-card" id="res2k" onclick="setStudioRes('2k')">
+                <span class="pick-title" data-i18n="res_2k_t"></span>
+                <span class="pick-sub" data-i18n="res_2k_d"></span>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div class="choice-4" id="ratioGroup">
+              <button class="pick-card active" style="text-align:center; padding:7px;" data-ratio="1:1" onclick="setStudioRatio(this)"><strong>1:1</strong></button>
+              <button class="pick-card" style="text-align:center; padding:7px;" data-ratio="9:16" onclick="setStudioRatio(this)"><strong>9:16</strong></button>
+              <button class="pick-card" style="text-align:center; padding:7px;" data-ratio="16:9" onclick="setStudioRatio(this)"><strong>16:9</strong></button>
+              <button class="pick-card" style="text-align:center; padding:7px;" data-ratio="4:5" onclick="setStudioRatio(this)"><strong>4:5</strong></button>
+            </div>
+          </div>
+
+          <div id="studioEditBox" style="display:none; margin-bottom:12px; padding:12px; border-radius:12px; border:1px dashed var(--accent); background:var(--accent-soft);">
+            <div style="font-size:0.75rem; font-weight:800; margin-bottom:6px;" data-i18n="edit_upload_label"></div>
+            <input type="file" id="studioRefFile" accept="image/*" onchange="onStudioRefFile(event)">
+            <div id="studioRefWrap" style="display:none; margin-top:8px; align-items:center; gap:8px;">
+              <img id="studioRefImg" style="height:52px; border-radius:8px;">
+              <button class="btn-ghost" style="padding:4px 8px; font-size:0.72rem;" onclick="clearStudioRef()" data-i18n="remove"></button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:0.72rem; font-weight:800; color:var(--text-muted);" id="promptFieldLabel"></span>
+              <button class="btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="boostPrompt()" data-i18n="enhance_btn"></button>
+            </div>
+            <div class="preset-strip" id="studioPresets"></div>
+            <textarea id="studioPrompt" rows="3"></textarea>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn-primary btn-gold" id="studioGenBtn" onclick="runStudio(false)"></button>
+            <button class="btn-ghost" style="justify-content:center;" id="studioCompareBtn" onclick="runStudio(true)"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>🖼️ <span data-i18n="results_title"></span> (<span id="galCount">0</span>)</span>
+            <button class="btn-ghost" style="font-size:0.74rem;" onclick="clearGallery()" data-i18n="clear"></button>
+          </div>
+
+          <div id="baContainer" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.85rem;" data-i18n="ba_title"></strong>
+              <button class="btn-ghost" style="padding:4px 9px; font-size:0.72rem;" onclick="document.getElementById('baContainer').style.display='none'" data-i18n="close"></button>
+            </div>
+            <div class="ba-wrap">
+              <img id="baBeforeImg" alt="Before">
+              <img id="baAfterImg" class="ba-after" alt="After">
+              <span class="ba-label left" data-i18n="before"></span>
+              <span class="ba-label right" data-i18n="after"></span>
+              <div class="ba-divider" id="baDivider"></div>
+              <div class="ba-handle" id="baHandle">⇄</div>
+              <input type="range" min="0" max="100" value="50" class="ba-range" oninput="updateBaSlider(this.value)">
+            </div>
+          </div>
+
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <div id="galleryEmpty" style="text-align:center; padding:48px 16px; color:var(--text-muted); border:1px dashed var(--border); border-radius:14px;" data-i18n="gallery_empty"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SOCIAL FEED ==================== -->
+    <section class="view" id="view-feed">
+      <div class="feed-grid">
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <textarea id="postText" rows="2"></textarea>
+            <div id="postImgPreviewWrap" style="display:none; margin-top:8px; align-items:center; gap:8px;">
+              <img id="postImgPreview" style="height:56px; border-radius:8px;">
+              <button class="btn-ghost" style="padding:4px 8px; font-size:0.72rem;" onclick="clearPostImg()">✕</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; gap:6px;">
+                <label class="btn-ghost" style="cursor:pointer;">📷 <span data-i18n="photo"></span><input type="file" accept="image/*" style="display:none" onchange="onPostFile(event)"></label>
+                <button class="btn-ghost" onclick="pickLatestGalleryForPost()">🖼️ <span data-i18n="latest_creation"></span></button>
+              </div>
+              <button class="btn-primary" onclick="publishPost()" data-i18n="publish"></button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button class="btn-ghost" id="feedTabAll" style="border-color:var(--accent); color:var(--accent);" onclick="setFeedFilter('all')" data-i18n="for_you"></button>
+            <button class="btn-ghost" id="feedTabFollowing" onclick="setFeedFilter('following')" data-i18n="following"></button>
+          </div>
+
+          <div id="feedList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>👥 <span data-i18n="creators"></span></span></div>
+          <div id="creatorsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MESSAGES (SOCIAL CHAT) ==================== -->
+    <section class="view" id="view-social">
+      <div class="chat-layout">
+        <div class="card">
+          <div class="section-title"><span data-i18n="rooms_dms"></span></div>
+          <div id="socialRooms" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span id="socialRoomTitle"></span></div>
+          <div class="chat-messages" id="socialMessages" style="height:380px;"></div>
+          <div class="composer-box">
+            <input type="text" id="socialInput" onkeydown="if(event.key==='Enter') sendSocialMsg()">
+            <button class="btn-primary" onclick="sendSocialMsg()" data-i18n="send"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MIZUKI PACKAGES ==================== -->
+    <section class="view" id="view-packages">
+      <div class="section-title">
+        <span>💎 <span data-i18n="pkg_title"></span></span>
+        <span class="tag tag-accent" id="billingModeTag"></span>
+      </div>
+
+      <div class="pkg-grid" id="packagesGrid"></div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>🛡️ <span data-i18n="admin_panel"></span></span>
+          <span class="tag tag-gold" data-i18n="margin_badge"></span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:14px;">
+          <input type="text" id="adminPixKey">
+          <button class="btn-primary" onclick="savePixKey()" data-i18n="save_pix"></button>
+        </div>
+        <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:8px;" data-i18n="pending_orders"></div>
+        <div id="adminOrdersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. ACCOUNT & AUTH ==================== -->
+    <section class="view" id="view-account">
+      <div class="studio-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card">
+          <div class="section-title">
+            <span>👤 <span data-i18n="my_profile"></span></span>
+            <span class="tag tag-gold" id="accBadgeTag">Free</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+            <div class="avatar" style="width:60px; height:60px; font-size:1.4rem;" id="accAvatar">V</div>
+            <div>
+              <strong id="accNameDisplay" style="font-size:1.05rem;"></strong>
+              <div id="accHandleDisplay" style="font-size:0.8rem; color:var(--text-muted);"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="editName">
+            <input type="text" id="editHandle">
+            <textarea id="editBio" rows="2"></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-primary" onclick="saveProfile()" data-i18n="save_profile"></button>
+              <button class="btn-ghost" onclick="openAuthModal()">🔐 <span data-i18n="switch_login"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>🔐 <span data-i18n="access_privacy"></span></span></div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn-primary" onclick="loginWithGoogle()">🌐 <span data-i18n="google_login"></span></button>
+            <button class="btn-ghost" style="justify-content:center;" onclick="openAuthModal()">✉️ <span data-i18n="email_login"></span></button>
+            <button class="btn-ghost" style="justify-content:center;" onclick="logoutUser()" id="logoutBtn">🚪 <span data-i18n="logout"></span></button>
+            <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;">
+            <div style="font-size:0.78rem; color:var(--text-muted);" data-i18n="delete_info"></div>
+            <button class="btn-danger" onclick="confirmDeleteAccount()">🗑️ <span data-i18n="delete_account"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. CONNECTIONS (SUPABASE + WAVESPEED) ==================== -->
+    <section class="view" id="view-setup">
+      <div class="studio-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card">
+          <div class="section-title">
+            <span>⚡ Supabase</span>
+            <span class="tag" id="sbStatusTag"></span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="cfgSbUrl" placeholder="https://YOUR-PROJECT.supabase.co">
+            <input type="password" id="cfgSbAnon" placeholder="Supabase Anon Public Key (eyJ...)">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-primary" onclick="saveSetup()" data-i18n="save_connect"></button>
+              <button class="btn-ghost" onclick="testSupabase()" data-i18n="test_conn"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>🌊 WaveSpeed AI</span>
+            <span class="tag tag-accent" data-i18n="secure_route"></span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.45;" data-i18n="ws_hint"></div>
+            <input type="password" id="cfgWsLocal" placeholder="Optional (local test only): ws_...">
+            <button class="btn-ghost" onclick="saveSetup()" data-i18n="update_mode"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-view="home" onclick="go('home')"><span class="ico">🏠</span><span data-i18n="nav_home"></span></button>
+    <button class="bnav-btn" data-view="chat" onclick="go('chat')"><span class="ico">💬</span><span data-i18n="nav_chat_short"></span></button>
+    <button class="bnav-btn" data-view="studio" onclick="go('studio')"><span class="ico">🎨</span><span>1K/2K</span></button>
+    <button class="bnav-btn" data-view="feed" onclick="go('feed')"><span class="ico">🌐</span><span data-i18n="nav_feed"></span></button>
+    <button class="bnav-btn" data-view="packages" onclick="go('packages')"><span class="ico">💎</span><span>Mizuki</span></button>
+    <button class="bnav-btn" data-view="account" onclick="go('account')"><span class="ico">👤</span><span data-i18n="nav_account"></span></button>
+  </nav>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>🔐 <span data-i18n="auth_title"></span></span>
+        <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <button class="btn-primary" style="width:100%; margin-bottom:12px;" onclick="loginWithGoogle()">🌐 <span data-i18n="google_login"></span></button>
+      <div style="text-align:center; font-size:0.74rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="or_email"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="email" id="authEmail">
+        <input type="password" id="authPassword">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-primary" onclick="authEmailAction('login')" data-i18n="sign_in"></button>
+          <button class="btn-ghost" style="justify-content:center;" onclick="authEmailAction('signup')" data-i18n="create_account"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL (GOOGLE PLAY + PIX) -->
+  <div class="modal-bg" id="checkoutModal">
+    <div class="modal-box">
+      <div class="section-title">
+        <span id="chkTitle">Mizuki</span>
+        <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('checkoutModal')">✕</button>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div id="chkSummary" style="font-size:0.9rem; font-weight:700;"></div>
+        <div id="chkSkuLabel" style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;"></div>
+      </div>
+
+      <button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="payWithGooglePlay()">▶️ <span data-i18n="buy_google_play"></span></button>
+
+      <div style="padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); margin-bottom:10px;">
+        <div style="font-size:0.76rem; font-weight:800; margin-bottom:6px;" data-i18n="pix_section_title"></div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="chkPixDisplay" readonly>
+          <button class="btn-ghost" onclick="copyPixKey()" data-i18n="copy"></button>
+        </div>
+        <button class="btn-primary btn-gold" style="width:100%;" onclick="confirmPixOrder()" data-i18n="pix_confirm_btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // PRODUCTION CONFIG (Optionally fill before deploying to Vercel)
+    // =========================================================================
+    const VANTIVO_ENV = {
+      DEFAULT_SUPABASE_URL: '',
+      DEFAULT_SUPABASE_ANON_KEY: '',
+      DEFAULT_PIX_KEY: 'configure-your-pix-key-in-admin'
+    };
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // =========================================================================
+    // FULL BILINGUAL DICTIONARY (PT-BR & EN-US)
+    // =========================================================================
+    const I18N = {
+      pt: {
+        nav_home: 'Início', nav_chat: 'Chat IA', nav_chat_short: 'Chat', nav_feed: 'Feed', nav_messages: 'Mensagens', nav_account: 'Conta',
+        theme_to_light: '☀️ Claro', theme_to_cyber: '🌙 Cyber',
+        hero_title: 'Crie, edite e resolva tudo <span>em um só app.</span>',
+        hero_sub: 'Analise fotos e PDFs no chat do dia a dia, gere ou edite imagens em 1K e 2K e compartilhe no Feed com a comunidade.',
+        cta_chat: 'Abrir Chat IA', cta_studio: 'Criar / Editar 1K & 2K', cta_login: 'Entrar / Criar Conta',
+        points_table_title: 'Tabela Rápida de Pontos',
+        pt_row_chat: '⚡ ChatGPT Luna Rápido / Pensativo',
+        pt_row_tools: '📷 Foto (+2) • 📄 Ler Doc / Criar PDF (+4)',
+        plan_prefix: 'Plano ',
+        card_chat_t: 'Chat do Dia a Dia', card_chat_d: 'Envie texto, fotos ou PDFs para resumir, explicar, traduzir e resolver tarefas.',
+        card_create_t: 'Criação 1K & 2K', card_create_d: 'Nano Banana 2.1 e GPT Image com comparativo lado a lado.',
+        card_edit_t: 'Edição Antes & Depois', card_edit_d: 'Envie qualquer foto, edite por texto e compare arrastando o slider.',
+        card_feed_t: 'Feed & Comunidade', card_feed_d: 'Poste suas criações, siga criadores e reutilize prompts em 1 clique.',
+        new_chat: 'Nova Conversa', conversations: 'Conversas',
+        mode_fast: '⚡ Rápido (1 pt)', mode_think: '🧠 Pensativo (3 pts)',
+        persona_vantivo: 'Dia a Dia', persona_study: 'Estudos & PDF', persona_dev: 'Código', persona_creator: 'Prompts 1K/2K',
+        attach_photo: '📷 Foto (+2 pts)', attach_pdf: '📂 Ler Doc/PDF (+4 pts)',
+        create_pdf_toggle: '📑 Gerar PDF (+4 pts)', voice_btn: '🎙️ Voz',
+        save_as_pdf: '📑 Baixar PDF (+4 pts)', download_pdf_ready: '⬇️ Baixar PDF Pronto',
+        chip_resume_pdf: '📄 Criar Currículo em PDF', chip_contract_pdf: '📝 Criar Contrato/Recibo PDF',
+        chip_sum_doc: '🔍 Resumir Documento', t_pdf_created: 'PDF gerado com sucesso!',
+        t_voice_on: '🎙️ Pode falar agora...', t_voice_unsupported: 'Seu navegador não suporta ditado por voz.',
+        t_doc_ok: 'Documento carregado! Pergunte o que deseja.',
+        remove: '✕ Remover', chat_placeholder: 'Pergunte qualquer coisa, anexe uma foto ou PDF...',
+        send: 'Enviar', thinking_process: '🧠 Processo de Pensamento', thinking_now: 'Pensando...',
+        chat_welcome: 'ChatGPT Luna pronto. Mande sua dúvida, anexe uma **foto** ou envie um **PDF** para analisar.',
+        studio_title: 'Estúdio de Imagem', mode_create: '✨ Criar Imagem', mode_edit: '✏️ Editar Imagem',
+        engine_label: 'MOTOR', res_label: 'RESOLUÇÃO',
+        res_1k_t: '⚡ Modo 1K', res_1k_d: 'Rápido & econômico',
+        res_2k_t: '💎 Modo 2K Ultra HD', res_2k_d: 'Dobro de nitidez',
+        edit_upload_label: 'Imagem para Editar (Obrigatória)',
+        prompt_create: 'PROMPT', prompt_edit: 'O QUE ALTERAR NA FOTO',
+        prompt_placeholder: 'Descreva o que deseja criar ou alterar...',
+        enhance_btn: '✨ Melhorar', transparent_bg: '🏁 Fundo Transparente (PNG — Stickers & Logos)', copy_msg: '📋 Copiar', send_to_studio: '🎨 Criar no Estúdio', t_msg_copied: 'Texto copiado!', t_sent_studio: 'Texto enviado para o Estúdio!', results_title: 'Resultados', clear: 'Limpar',
+        ba_title: '✨ Comparativo Antes & Depois', close: 'Fechar', before: 'ANTES', after: 'DEPOIS',
+        gallery_empty: 'Suas imagens em 1K e 2K aparecem aqui.',
+        verb_create: 'Gerar', verb_edit: 'Editar', compare_btn: 'Comparar Nano vs GPT', rendering: 'Renderizando...',
+        feed_placeholder: 'Compartilhe uma ideia ou criação com a comunidade...',
+        photo: 'Foto', latest_creation: 'Última Criação', publish: 'Publicar',
+        for_you: 'Para Você', following: 'Seguindo', follow: 'Seguir', creators: 'Criadores',
+        use_prompt: '✨ Usar Prompt', no_posts: 'Nenhum post por aqui ainda.',
+        rooms_dms: 'Salas & DMs', global_room: '🌍 Sala Geral', social_placeholder: 'Escreva uma mensagem...',
+        start_chat: 'Inicie a conversa!',
+        pkg_title: 'Pacotes Mizuki', billing_badge: 'PIX (BR) + Google Play',
+        most_popular: 'Mais Popular', choose_pack: 'Escolher Pacote', points_word: 'pontos',
+        admin_panel: 'Painel Admin (PIX)', margin_badge: '30% Lucro', save_pix: 'Salvar PIX',
+        pix_input_ph: 'Sua chave PIX (E-mail, CPF, CNPJ ou Aleatória)',
+        pending_orders: 'Pedidos Pendentes', no_orders: 'Nenhum pedido registrado ainda.',
+        approve: 'Aprovar', approved: 'Aprovado',
+        my_profile: 'Meu Perfil', save_profile: 'Salvar Perfil', switch_login: 'Trocar / Entrar',
+        name_ph: 'Nome de exibição', handle_ph: '@seuhandle', bio_ph: 'Sua bio curta...',
+        access_privacy: 'Acesso & Privacidade', google_login: 'Entrar com Google (1 clique)',
+        email_login: 'Entrar ou Criar Conta com E-mail', logout: 'Sair da Conta',
+        delete_info: 'Conformidade Google Play: você pode remover sua conta e todos os seus dados permanentemente abaixo.',
+        delete_account: 'Excluir minha conta',
+        connected: 'Conectado', local_mode: 'Modo Local', url_err: 'Erro na URL',
+        save_connect: 'Salvar & Conectar', test_conn: 'Testar Conexão', secure_route: 'Rota Segura /api',
+        ws_hint: 'Em produção na Vercel, deixe o campo abaixo vazio: sua chave fica protegida no servidor (WAVESPEED_API_KEY). Use apenas para teste local.',
+        update_mode: 'Atualizar Modo',
+        auth_title: 'Entrar no Vantivo AI', or_email: 'ou com e-mail',
+        email_ph: 'Seu e-mail', pass_ph: 'Sua senha (mín. 6 caracteres)', sign_in: 'Entrar', create_account: 'Criar Conta',
+        buy_google_play: 'Comprar pelo Google Play', pix_section_title: 'Ou pagar via PIX (Brasil / Web)',
+        copy: 'Copiar', pix_confirm_btn: 'Já fiz o PIX • Solicitar Pontos',
+        visitor: 'Visitante', visitor_handle: '@visitante',
+        pkg_perks: {
+          mizuki_start: 'Ideal para começar no Chat + 1K',
+          mizuki_pulse: 'Criações e edições frequentes',
+          mizuki_neon: 'Mais Popular • Foco em 2K & Edição',
+          mizuki_eclipse: 'Badge Eclipse no Feed e Chat',
+          mizuki_sovereign: 'Badge VIP Dourada + Máximo saldo'
+        },
+        t_lang: 'Idioma alterado para Português (BR)',
+        t_theme_cyber: 'Visual Cyber Neon ativado', t_theme_light: 'Visual Studio Claro ativado',
+        t_no_points: 'Saldo insuficiente ({c} pts). Recarregue um pacote Mizuki!',
+        t_need_sb: 'Configure a Supabase em ⚙️ para ativar o Login Google.',
+        t_invalid_auth: 'Informe e-mail válido e senha (mín. 6 dígitos).',
+        t_local_session: 'Sessão local ativada! Conecte a Supabase em ⚙️ para nuvem.',
+        t_signup_ok: 'Conta criada! Verifique seu e-mail.', t_login_ok: 'Login realizado!',
+        t_logout: 'Você saiu da conta.', t_profile_saved: 'Perfil atualizado!',
+        t_del_confirm: 'Tem certeza? Sua conta, saldo e criações serão excluídos permanentemente.',
+        t_del_ok: 'Conta excluída com sucesso.', t_cfg_saved: 'Configurações salvas!',
+        t_fill_sb: 'Preencha URL e Anon Key primeiro.', t_sb_ok: '✅ Supabase conectada e tabelas prontas!',
+        t_reading_pdf: 'Lendo PDF...', t_pdf_ok: 'PDF carregado! Digite o que deseja saber.',
+        t_pdf_err: 'Não foi possível extrair texto deste PDF.',
+        t_prompt_req: 'Digite um prompt primeiro.', t_img_req: 'Envie uma imagem para editar.',
+        t_boost_ok: 'Prompt aprimorado!', t_done: 'Pronto!',
+        t_edit_loaded: 'Carregada no modo Editar!', t_posted: 'Publicado no Feed!',
+        t_create_first: 'Crie uma imagem primeiro no Estúdio.', t_post_empty: 'Escreva algo ou anexe uma imagem.',
+        t_prompt_loaded: 'Prompt carregado no Estúdio!', t_pix_copied: 'Chave PIX copiada!',
+        t_pix_sent: 'Pedido PIX enviado! Aguardando aprovação no Painel Admin.',
+        t_pix_saved: 'Chave PIX atualizada!', t_play_web_hint: 'Disponível ao abrir pelo app da Google Play Store. Na Web, use PIX abaixo.',
+        t_approved: '✅ +{p} pontos liberados!',
+        demo_p1: 'Teste em Modo 2K com Nano Banana 2.1 — iluminação neon limpa e definição absurda.',
+        demo_p2: 'Editei minha foto no estúdio trocando o fundo para estúdio cinematográfico.',
+        demo_welcome_room: 'Bem-vindo à comunidade Vantivo! Poste suas artes 1K/2K no Feed.'
+      },
+      en: {
+        nav_home: 'Home', nav_chat: 'AI Chat', nav_chat_short: 'Chat', nav_feed: 'Feed', nav_messages: 'Messages', nav_account: 'Account',
+        theme_to_light: '☀️ Light', theme_to_cyber: '🌙 Cyber',
+        hero_title: 'Create, edit & solve anything <span>in one app.</span>',
+        hero_sub: 'Analyze photos and PDFs in everyday AI chat, generate or edit images in 1K & 2K, and share on the community Feed.',
+        cta_chat: 'Open AI Chat', cta_studio: 'Create / Edit 1K & 2K', cta_login: 'Sign In / Sign Up',
+        points_table_title: 'Quick Points Guide',
+        pt_row_chat: '⚡ ChatGPT Luna Fast / Deep Think',
+        pt_row_tools: '📷 Photo (+2) • 📄 Read Doc / Create PDF (+4)',
+        plan_prefix: 'Plan ',
+        card_chat_t: 'Everyday AI Chat', card_chat_d: 'Send text, photos, or PDFs to summarize, explain, translate, and solve tasks.',
+        card_create_t: '1K & 2K Creation', card_create_d: 'Nano Banana 2.1 and GPT Image with side-by-side comparison.',
+        card_edit_t: 'Before & After Editing', card_edit_d: 'Upload any photo, edit with text, and compare with an interactive slider.',
+        card_feed_t: 'Feed & Community', card_feed_d: 'Post your creations, follow creators, and reuse prompts in 1 click.',
+        new_chat: 'New Chat', conversations: 'Conversations',
+        mode_fast: '⚡ Fast (1 pt)', mode_think: '🧠 Deep Think (3 pts)',
+        persona_vantivo: 'Everyday', persona_study: 'Study & PDF', persona_dev: 'Code', persona_creator: '1K/2K Prompts',
+        attach_photo: '📷 Photo (+2 pts)', attach_pdf: '📂 Read Doc/PDF (+4 pts)',
+        create_pdf_toggle: '📑 Create PDF (+4 pts)', voice_btn: '🎙️ Voice',
+        save_as_pdf: '📑 Export PDF (+4 pts)', download_pdf_ready: '⬇️ Download Ready PDF',
+        chip_resume_pdf: '📄 Create Resume PDF', chip_contract_pdf: '📝 Create Contract/Receipt PDF',
+        chip_sum_doc: '🔍 Summarize Document', t_pdf_created: 'PDF generated successfully!',
+        t_voice_on: '🎙️ Listening... speak now', t_voice_unsupported: 'Voice input is not supported in this browser.',
+        t_doc_ok: 'Document loaded! Ask anything about it.',
+        remove: '✕ Remove', chat_placeholder: 'Ask anything, attach a photo, or upload a PDF...',
+        send: 'Send', thinking_process: '🧠 Thinking Process', thinking_now: 'Thinking...',
+        chat_welcome: 'ChatGPT Luna is ready. Ask anything, attach a **photo**, or upload a **PDF** to analyze.',
+        studio_title: 'Image Studio', mode_create: '✨ Create Image', mode_edit: '✏️ Edit Image',
+        engine_label: 'ENGINE', res_label: 'RESOLUTION',
+        res_1k_t: '⚡ 1K Mode', res_1k_d: 'Fast & affordable',
+        res_2k_t: '💎 2K Ultra HD', res_2k_d: 'Double sharpness',
+        edit_upload_label: 'Source Image to Edit (Required)',
+        prompt_create: 'PROMPT', prompt_edit: 'WHAT TO CHANGE IN THE PHOTO',
+        prompt_placeholder: 'Describe what you want to create or edit...',
+        enhance_btn: '✨ Enhance', transparent_bg: '🏁 Transparent Background (PNG — Stickers & Logos)', copy_msg: '📋 Copy', send_to_studio: '🎨 Send to Studio', t_msg_copied: 'Copied to clipboard!', t_sent_studio: 'Prompt sent to Studio!', results_title: 'Results', clear: 'Clear',
+        ba_title: '✨ Before & After Comparison', close: 'Close', before: 'BEFORE', after: 'AFTER',
+        gallery_empty: 'Your 1K and 2K images appear here.',
+        verb_create: 'Generate', verb_edit: 'Edit', compare_btn: 'Compare Nano vs GPT', rendering: 'Rendering...',
+        feed_placeholder: 'Share an idea or creation with the community...',
+        photo: 'Photo', latest_creation: 'Latest Creation', publish: 'Post',
+        for_you: 'For You', following: 'Following', follow: 'Follow', creators: 'Creators',
+        use_prompt: '✨ Use Prompt', no_posts: 'No posts here yet.',
+        rooms_dms: 'Rooms & DMs', global_room: '🌍 Global Lounge', social_placeholder: 'Write a message...',
+        start_chat: 'Start the conversation!',
+        pkg_title: 'Mizuki Point Packs', billing_badge: 'Google Play + Web',
+        most_popular: 'Most Popular', choose_pack: 'Select Pack', points_word: 'points',
+        admin_panel: 'Admin Panel (Manual Orders)', margin_badge: '30% Margin', save_pix: 'Save PIX',
+        pix_input_ph: 'Admin PIX key (Brazil Web orders)',
+        pending_orders: 'Pending Orders', no_orders: 'No orders recorded yet.',
+        approve: 'Approve', approved: 'Approved',
+        my_profile: 'My Profile', save_profile: 'Save Profile', switch_login: 'Switch / Sign In',
+        name_ph: 'Display name', handle_ph: '@yourhandle', bio_ph: 'Short bio...',
+        access_privacy: 'Access & Privacy', google_login: 'Continue with Google (1 click)',
+        email_login: 'Sign In or Sign Up with Email', logout: 'Sign Out',
+        delete_info: 'Google Play compliance: you can permanently delete your account and all data below.',
+        delete_account: 'Delete my account',
+        connected: 'Connected', local_mode: 'Local Mode', url_err: 'URL Error',
+        save_connect: 'Save & Connect', test_conn: 'Test Connection', secure_route: 'Secure /api Route',
+        ws_hint: 'On Vercel production, leave this empty: your key stays protected server-side (WAVESPEED_API_KEY). Use only for local testing.',
+        update_mode: 'Update Mode',
+        auth_title: 'Sign in to Vantivo AI', or_email: 'or with email',
+        email_ph: 'Your email', pass_ph: 'Password (min. 6 chars)', sign_in: 'Sign In', create_account: 'Create Account',
+        buy_google_play: 'Buy with Google Play', pix_section_title: 'Or pay via PIX (Brazil / Web)',
+        copy: 'Copy', pix_confirm_btn: 'I Paid via PIX • Request Points',
+        visitor: 'Guest', visitor_handle: '@guest',
+        pkg_perks: {
+          mizuki_start: 'Great starter pack for Chat + 1K',
+          mizuki_pulse: 'Frequent creations & edits',
+          mizuki_neon: 'Most Popular • Built for 2K & Editing',
+          mizuki_eclipse: 'Eclipse badge on Feed & Chat',
+          mizuki_sovereign: 'Gold VIP badge + Maximum balance'
+        },
+        t_lang: 'Language switched to English (US)',
+        t_theme_cyber: 'Cyber Neon theme enabled', t_theme_light: 'Studio Light theme enabled',
+        t_no_points: 'Insufficient points ({c} pts). Top up a Mizuki pack!',
+        t_need_sb: 'Configure Supabase in ⚙️ to enable Google Sign-In.',
+        t_invalid_auth: 'Enter a valid email and password (min. 6 chars).',
+        t_local_session: 'Local session active! Connect Supabase in ⚙️ for cloud sync.',
+        t_signup_ok: 'Account created! Check your email.', t_login_ok: 'Signed in!',
+        t_logout: 'Signed out.', t_profile_saved: 'Profile updated!',
+        t_del_confirm: 'Are you sure? Your account, balance, and creations will be permanently deleted.',
+        t_del_ok: 'Account deleted.', t_cfg_saved: 'Settings saved!',
+        t_fill_sb: 'Fill in Supabase URL and Anon Key first.', t_sb_ok: '✅ Supabase connected and tables ready!',
+        t_reading_pdf: 'Reading PDF...', t_pdf_ok: 'PDF loaded! Ask what you want to know.',
+        t_pdf_err: 'Could not extract text from this PDF.',
+        t_prompt_req: 'Enter a prompt first.', t_img_req: 'Upload an image to edit.',
+        t_boost_ok: 'Prompt enhanced!', t_done: 'Done!',
+        t_edit_loaded: 'Loaded in Edit mode!', t_posted: 'Published to Feed!',
+        t_create_first: 'Create an image in Studio first.', t_post_empty: 'Write something or attach an image.',
+        t_prompt_loaded: 'Prompt loaded into Studio!', t_pix_copied: 'PIX key copied!',
+        t_pix_sent: 'PIX order submitted! Waiting for Admin approval.',
+        t_pix_saved: 'PIX key updated!', t_play_web_hint: 'Available when launched from Google Play Store. On Web, use PIX below.',
+        t_approved: '✅ +{p} points credited!',
+        demo_p1: 'Testing 2K Mode with Nano Banana 2.1 — crisp neon lighting and insane detail.',
+        demo_p2: 'Edited my portrait in the studio, swapping the background to cinematic lighting.',
+        demo_welcome_room: 'Welcome to Vantivo Community! Share your 1K/2K creations on the Feed.'
+      }
+    };
+
+    const IMG_PRICING = {
+      'nano-banana-2.1': { create: { '1k': 25, '2k': 40 }, edit: { '1k': 30, '2k': 45 } },
+      'gpt-image':       { create: { '1k': 35, '2k': 55 }, edit: { '1k': 40, '2k': 60 } },
+      'seedream-5.5':    { create: { '1k': 28, '2k': 44 }, edit: { '1k': 34, '2k': 50 } }
+    };
+
+    const STUDIO_PRESETS = [
+      { id: 'portrait', pt: '📸 Retrato Estúdio', en: '📸 Studio Portrait',
+        pPt: 'Retrato editorial de estúdio, iluminação suave cinematográfica, lente 85mm, pele natural ultra nítida',
+        pEn: 'Editorial studio portrait, soft cinematic key lighting, 85mm lens, ultra-sharp natural skin texture' },
+      { id: 'sticker', pt: '🏁 Sticker / Logo PNG', en: '🏁 Transparent Sticker',
+        pPt: 'Logo moderno estilo mascote cyberpunk vibrante, bordas limpas, isolado em fundo transparente',
+        pEn: 'Modern vibrant cyberpunk mascot logo, clean crisp edges, isolated on transparent background', engine: 'seedream-5.5', trans: true },
+      { id: 'anime', pt: '✨ Anime 3D', en: '✨ 3D Anime',
+        pPt: 'Personagem estilo anime 3D cinematográfico em cidade neon à noite, reflexos vibrantes, alta definição',
+        pEn: 'Cinematic 3D anime character in a neon city at night, vibrant reflections, ultra-detailed render' },
+      { id: 'product', pt: '🛍️ Foto de Produto', en: '🛍️ Product Shot',
+        pPt: 'Fotografia comercial de produto de luxo sobre pedra escura, iluminação de estúdio dramática, reflexo limpo',
+        pEn: 'Luxury commercial product photography on dark stone surface, dramatic studio rim lighting, clean reflection' },
+      { id: 'bg', pt: '🌆 Trocar Fundo', en: '🌆 Swap Background',
+        pPt: 'Troque o fundo para um terraço futurista ao pôr do sol mantendo o sujeito idêntico e iluminação natural',
+        pEn: 'Replace the background with a futuristic sunset rooftop while keeping the subject identical and lighting natural', mode: 'edit' }
+    ];
+
+    const IMG_DIMS = {
+      '1k': { '1:1': '1024 × 1024 px', '9:16': '768 × 1344 px', '16:9': '1344 × 768 px', '4:5': '896 × 1120 px' },
+      '2k': { '1:1': '2048 × 2048 px', '9:16': '1440 × 2560 px', '16:9': '2560 × 1440 px', '4:5': '1600 × 2000 px' }
+    };
+
+    const MIZUKI_PACKAGES = [
+      { id: 'mizuki_start',     sku: 'mizuki_start_1000',     icon: '🌙', name: 'Mizuki Start',     priceBRL: 10,  priceUSD: 2,  playBRL: 11.90,  playUSD: 2.49,  points: 1000,  tier: 'start' },
+      { id: 'mizuki_pulse',     sku: 'mizuki_pulse_2600',     icon: '⚡', name: 'Mizuki Pulse',     priceBRL: 25,  priceUSD: 5,  playBRL: 29.90,  playUSD: 5.99,  points: 2600,  tier: 'pulse' },
+      { id: 'mizuki_neon',      sku: 'mizuki_neon_5400',      icon: '🔥', name: 'Mizuki Neon',      priceBRL: 50,  priceUSD: 10, playBRL: 59.90,  playUSD: 11.99, points: 5400,  tier: 'neon', popular: true },
+      { id: 'mizuki_eclipse',   sku: 'mizuki_eclipse_11200',  icon: '🔮', name: 'Mizuki Eclipse',   priceBRL: 100, priceUSD: 20, playBRL: 119.90, playUSD: 23.99, points: 11200, tier: 'eclipse' },
+      { id: 'mizuki_sovereign', sku: 'mizuki_sovereign_29000',icon: '👑', name: 'Mizuki Sovereign', priceBRL: 250, priceUSD: 50, playBRL: 299.90, playUSD: 59.99, points: 29000, tier: 'sovereign' }
+    ];
+
+    const DEMO_CREATORS = [
+      { id: 'c1', name: 'Mizuki Studio', handle: '@mizuki', badge: '👑 Sovereign' },
+      { id: 'c2', name: 'Mari Pixel',    handle: '@maripx', badge: '🔥 Neon' },
+      { id: 'c3', name: 'Kael Dev',      handle: '@kael',   badge: '🔮 Eclipse' }
+    ];
+
+    // ===== STATE =====
+    const saved = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+    const persist = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    function detectInitialLang() {
+      const stored = localStorage.getItem('vantivo_lang_v6');
+      if (stored === 'pt' || stored === 'en') return stored;
+      const nav = (navigator.language || 'en').toLowerCase();
+      return nav.startsWith('pt') ? 'pt' : 'en';
+    }
+
+    let sbClient = null;
+    let state = {
+      lang: detectInitialLang(),
+      theme: localStorage.getItem('vantivo_theme_v6') || 'cyber',
+      user: saved('vantivo_user_v61', { id: null, name: '', handle: '', bio: '', points: 300, tier: 'free', loggedIn: false }),
+      config: saved('vantivo_cfg_v6', {
+        sbUrl: VANTIVO_ENV.DEFAULT_SUPABASE_URL,
+        sbAnon: VANTIVO_ENV.DEFAULT_SUPABASE_ANON_KEY,
+        wsLocal: '',
+        pixKey: VANTIVO_ENV.DEFAULT_PIX_KEY
+      }),
+      chatMode: 'fast',
+      chats: saved('vantivo_chats_v61', []),
+      activeChatId: null,
+      chatPhoto: null,
+      chatPdfText: null,
+      chatPdfName: null,
+      chatCreatePdf: false,
+      studioMode: 'create',
+      studioEngine: 'nano-banana-2.1',
+      studioRes: '1k',
+      studioRatio: '1:1',
+      studioRef: null,
+      gallery: saved('vantivo_gallery_v6', []),
+      posts: saved('vantivo_posts_v61', [
+        {
+          id: 'p1', author: 'Mizuki Studio', handle: '@mizuki', badge: '👑 Sovereign',
+          i18nKey: 'demo_p1',
+          prompt: 'Cyberpunk portrait in neon rain, crisp 2K lighting, ultra detailed anime 3D',
+          engineTag: '🍌 Nano Banana 2.1 • 2K', likes: 28, liked: false, time: 'Now'
+        },
+        {
+          id: 'p2', author: 'Mari Pixel', handle: '@maripx', badge: '🔥 Neon',
+          i18nKey: 'demo_p2',
+          prompt: 'Change background to dramatic studio lighting with subtle cyan rim light',
+          engineTag: '🟢 GPT Image • Edit 1K', likes: 19, liked: false, time: '12m'
+        }
+      ]),
+      following: saved('vantivo_following_v6', ['@mizuki']),
+      feedFilter: 'all',
+      postDraftImg: null,
+      socialRoom: 'global',
+      socialMsgs: saved('vantivo_social_v61', {
+        global: [{ author: 'Mizuki Studio', i18nKey: 'demo_welcome_room', time: '16:00' }]
+      }),
+      orders: saved('vantivo_orders_v6', []),
+      checkoutPkg: null
+    };
+
+    function T(key, vars = {}) {
+      let str = (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+      for (const [k, v] of Object.entries(vars)) str = str.replace(`{${k}}`, v);
+      return str;
+    }
+
+    function isPlayStoreContext() {
+      return typeof window !== 'undefined' && ('getDigitalGoodsService' in window || Boolean(window.Capacitor?.isNativePlatform?.()));
+    }
+
+    function formatPkgPrice(p) {
+      if (isPlayStoreContext()) {
+        return state.lang === 'pt'
+          ? `R$ ${Number(p.playBRL).toFixed(2).replace('.', ',')}`
+          : `$${Number(p.playUSD).toFixed(2)}`;
+      }
+      return state.lang === 'pt' ? `R$ ${p.priceBRL}` : `$${p.priceUSD}`;
+    }
+
+    function userDisplayName() { return state.user.name || T('visitor'); }
+    function userDisplayHandle() { return state.user.handle || T('visitor_handle'); }
+
+    // ===== INIT =====
+    function init() {
+      applyTheme(state.theme, false);
+      if (!state.chats.length) newChat(false);
+      else state.activeChatId = state.chats[0].id;
+
+      document.getElementById('cfgSbUrl').value = state.config.sbUrl || '';
+      document.getElementById('cfgSbAnon').value = state.config.sbAnon || '';
+      document.getElementById('cfgWsLocal').value = state.config.wsLocal || '';
+      document.getElementById('adminPixKey').value = state.config.pixKey || '';
+
+      initSupabase();
+      applyLanguageUI();
+    }
+
+    function setLang(lang) {
+      if (lang !== 'pt' && lang !== 'en') return;
+      state.lang = lang;
+      localStorage.setItem('vantivo_lang_v6', lang);
+      if (sbClient && state.user.id) {
+        sbClient.from('profiles').update({ lang_pref: lang }).eq('id', state.user.id);
+      }
+      applyLanguageUI();
+      toast(T('t_lang'));
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en';
+      ['langPtBtn', 'heroLangPt'].forEach(id => document.getElementById(id)?.classList.toggle('active', state.lang === 'pt'));
+      ['langEnBtn', 'heroLangEn'].forEach(id => document.getElementById(id)?.classList.toggle('active', state.lang === 'en'));
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = T(el.dataset.i18n);
+      });
+
+      document.getElementById('heroTitleHtml').innerHTML = T('hero_title');
+      document.getElementById('themeBtn').textContent = state.theme === 'cyber' ? T('theme_to_light') : T('theme_to_cyber');
+      document.getElementById('modeFast').textContent = T('mode_fast');
+      document.getElementById('modeThink').textContent = T('mode_think');
+      document.getElementById('btnAttachPhoto').textContent = T('attach_photo');
+      document.getElementById('btnAttachPdf').textContent = T('attach_pdf');
+      document.getElementById('btnCreatePdfToggle').textContent = T('create_pdf_toggle');
+      document.getElementById('btnVoiceInput').textContent = T('voice_btn');
+      document.getElementById('chipResumePdf').textContent = T('chip_resume_pdf');
+      document.getElementById('chipContractPdf').textContent = T('chip_contract_pdf');
+      document.getElementById('btnModeCreate').textContent = T('mode_create');
+      document.getElementById('btnModeEdit').textContent = T('mode_edit');
+      document.getElementById('billingModeTag').textContent = T('billing_badge');
+
+      // Select options
+      const personaSel = document.getElementById('chatPersona');
+      const curPersona = personaSel.value || 'vantivo';
+      personaSel.innerHTML = `
+        <option value="vantivo">${T('persona_vantivo')}</option>
+        <option value="study">${T('persona_study')}</option>
+        <option value="dev">${T('persona_dev')}</option>
+        <option value="creator">${T('persona_creator')}</option>
+      `;
+      personaSel.value = curPersona;
+
+      // Placeholders
+      document.getElementById('chatInput').placeholder = T('chat_placeholder');
+      document.getElementById('studioPrompt').placeholder = T('prompt_placeholder');
+      document.getElementById('postText').placeholder = T('feed_placeholder');
+      document.getElementById('socialInput').placeholder = T('social_placeholder');
+      document.getElementById('adminPixKey').placeholder = T('pix_input_ph');
+      document.getElementById('editName').placeholder = T('name_ph');
+      document.getElementById('editHandle').placeholder = T('handle_ph');
+      document.getElementById('editBio').placeholder = T('bio_ph');
+      document.getElementById('authEmail').placeholder = T('email_ph');
+      document.getElementById('authPassword').placeholder = T('pass_ph');
+
+      syncAllUI();
+    }
+
+    function syncAllUI() {
+      document.getElementById('hdrPoints').textContent = state.user.points;
+      document.getElementById('homePlanTag').textContent = T('plan_prefix') + state.user.tier.toUpperCase();
+      document.getElementById('heroLoginBtn').style.display = state.user.loggedIn ? 'none' : 'inline-flex';
+      document.getElementById('logoutBtn').style.display = state.user.loggedIn ? 'inline-flex' : 'none';
+      document.getElementById('accNameDisplay').textContent = userDisplayName();
+      document.getElementById('accHandleDisplay').textContent = userDisplayHandle();
+      document.getElementById('accAvatar').textContent = userDisplayName()[0].toUpperCase();
+      document.getElementById('accBadgeTag').textContent = state.user.tier.toUpperCase();
+      document.getElementById('editName').value = state.user.name || '';
+      document.getElementById('editHandle').value = state.user.handle || '';
+      document.getElementById('editBio').value = state.user.bio || '';
+
+      const sbTag = document.getElementById('sbStatusTag');
+      sbTag.textContent = sbClient ? T('connected') : T('local_mode');
+      sbTag.className = sbClient ? 'tag tag-accent' : 'tag';
+
+      renderChatHistory();
+      renderChatMessages();
+      updateChatCostBtn();
+      updateStudioUI();
+      renderGallery();
+      renderFeed();
+      renderCreators();
+      renderSocial();
+      renderPackages();
+      renderAdminOrders();
+    }
+
+    // ===== NAVIGATION & THEME =====
+    function go(view) {
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+      document.querySelectorAll('.nav-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyTheme(t, notify = true) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('vantivo_theme_v6', t);
+      document.getElementById('themeBtn').textContent = t === 'cyber' ? T('theme_to_light') : T('theme_to_cyber');
+      document.getElementById('metaThemeColor').setAttribute('content', t === 'cyber' ? '#05060a' : '#f3f5fa');
+      if (notify) toast(t === 'cyber' ? T('t_theme_cyber') : T('t_theme_light'));
+    }
+
+    function toggleTheme() { applyTheme(state.theme === 'cyber' ? 'light' : 'cyber', true); }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openAuthModal() { openModal('authModal'); }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function spendLocal(cost) {
+      if (state.user.points < cost) {
+        toast(T('t_no_points', { c: cost }));
+        go('packages');
+        return false;
+      }
+      state.user.points -= cost;
+      persist('vantivo_user_v61', state.user);
+      document.getElementById('hdrPoints').textContent = state.user.points;
+      return true;
+    }
+
+    // ===== SUPABASE AUTH & SYNC =====
+    function initSupabase() {
+      if (state.config.sbUrl && state.config.sbAnon && window.supabase) {
+        try {
+          sbClient = window.supabase.createClient(state.config.sbUrl, state.config.sbAnon);
+          sbClient.auth.getSession().then(({ data }) => {
+            if (data?.session?.user) loadSupabaseProfile(data.session.user);
+          });
+          sbClient.auth.onAuthStateChange((_ev, session) => {
+            if (session?.user) loadSupabaseProfile(session.user);
+          });
+        } catch { sbClient = null; }
+      } else {
+        sbClient = null;
+      }
+    }
+
+    async function loadSupabaseProfile(authUser) {
+      if (!sbClient) return;
+      const { data } = await sbClient.from('profiles').select('*').eq('id', authUser.id).single();
+      if (data) {
+        state.user = {
+          id: data.id, name: data.display_name, handle: data.handle, bio: data.bio || '',
+          points: data.points, tier: data.plan_tier || 'free', loggedIn: true
+        };
+        if (data.lang_pref === 'pt' || data.lang_pref === 'en') state.lang = data.lang_pref;
+        persist('vantivo_user_v61', state.user);
+        applyLanguageUI();
+      }
+    }
+
+    async function loginWithGoogle() {
+      if (!sbClient) {
+        toast(T('t_need_sb'));
+        go('setup');
+        closeModal('authModal');
+        return;
+      }
+      const { error } = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+      if (error) toast('Google Auth: ' + error.message);
+    }
+
+    async function authEmailAction(type) {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      if (!email || password.length < 6) return toast(T('t_invalid_auth'));
+
+      if (!sbClient) {
+        state.user.name = email.split('@')[0];
+        state.user.handle = '@' + email.split('@')[0].replace(/[^a-z0-9]/gi, '').toLowerCase();
+        state.user.loggedIn = true;
+        persist('vantivo_user_v61', state.user);
+        closeModal('authModal');
+        syncAllUI();
+        return toast(T('t_local_session'));
+      }
+
+      const res = type === 'signup'
+        ? await sbClient.auth.signUp({ email, password })
+        : await sbClient.auth.signInWithPassword({ email, password });
+
+      if (res.error) return toast(res.error.message);
+      closeModal('authModal');
+      toast(type === 'signup' ? T('t_signup_ok') : T('t_login_ok'));
+      if (res.data?.user) loadSupabaseProfile(res.data.user);
+    }
+
+    async function logoutUser() {
+      if (sbClient) await sbClient.auth.signOut();
+      state.user = { id: null, name: '', handle: '', bio: '', points: 300, tier: 'free', loggedIn: false };
+      persist('vantivo_user_v61', state.user);
+      syncAllUI();
+      toast(T('t_logout'));
+    }
+
+    async function saveProfile() {
+      state.user.name = document.getElementById('editName').value.trim() || state.user.name;
+      let h = document.getElementById('editHandle').value.trim() || state.user.handle;
+      if (h && !h.startsWith('@')) h = '@' + h;
+      state.user.handle = h;
+      state.user.bio = document.getElementById('editBio').value.trim();
+      persist('vantivo_user_v61', state.user);
+      if (sbClient && state.user.id) {
+        await sbClient.from('profiles').update({
+          display_name: state.user.name, handle: state.user.handle, bio: state.user.bio, lang_pref: state.lang
+        }).eq('id', state.user.id);
+      }
+      syncAllUI();
+      toast(T('t_profile_saved'));
+    }
+
+    async function confirmDeleteAccount() {
+      if (!confirm(T('t_del_confirm'))) return;
+      if (sbClient && state.user.id) {
+        const { error } = await sbClient.rpc('delete_my_account');
+        if (error) return toast(error.message);
+        await sbClient.auth.signOut();
+      }
+      localStorage.clear();
+      toast(T('t_del_ok'));
+      setTimeout(() => location.reload(), 900);
+    }
+
+    function saveSetup() {
+      state.config.sbUrl = document.getElementById('cfgSbUrl').value.trim();
+      state.config.sbAnon = document.getElementById('cfgSbAnon').value.trim();
+      state.config.wsLocal = document.getElementById('cfgWsLocal').value.trim();
+      persist('vantivo_cfg_v6', state.config);
+      initSupabase();
+      syncAllUI();
+      toast(T('t_cfg_saved'));
+    }
+
+    async function testSupabase() {
+      if (!sbClient) return toast(T('t_fill_sb'));
+      const { error } = await sbClient.from('point_packages').select('id').limit(1);
+      toast(error ? 'Error: ' + error.message : T('t_sb_ok'));
+    }
+
+    // ===== CHAT IA =====
+    function currentChat() { return state.chats.find(c => c.id === state.activeChatId) || state.chats[0]; }
+    function nowStr() { return new Date().toLocaleTimeString(state.lang === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); }
+
+    function newChat(announce = true) {
+      const c = {
+        id: 'c_' + Date.now(),
+        titleKey: 'new_chat',
+        title: '',
+        messages: [{ role: 'ai', i18nKey: 'chat_welcome', time: nowStr() }]
+      };
+      state.chats.unshift(c);
+      state.activeChatId = c.id;
+      persist('vantivo_chats_v61', state.chats);
+      if (announce) { renderChatHistory(); renderChatMessages(); }
+    }
+
+    function setChatMode(m) {
+      state.chatMode = m;
+      document.getElementById('modeFast').classList.toggle('active', m === 'fast');
+      document.getElementById('modeThink').classList.toggle('active', m === 'think');
+      updateChatCostBtn();
+    }
+
+    function getChatCost() {
+      let c = state.chatMode === 'think' ? 3 : 1;
+      if (state.chatPhoto) c += 2;
+      if (state.chatPdfText) c += 4;
+      if (state.chatCreatePdf) c += 4;
+      return c;
+    }
+
+    function updateChatCostBtn() {
+      const c = getChatCost();
+      document.getElementById('chatSendBtn').textContent = `${T('send')} • ${c} ${c === 1 ? 'pt' : 'pts'}`;
+    }
+
+    function onChatPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.chatPhoto = r.result;
+        document.getElementById('chatPhotoThumb').src = r.result;
+        document.getElementById('chatPhotoThumb').style.display = 'block';
+        document.getElementById('chatAttachLabel').textContent = `📷 ${file.name} (+2 pts)`;
+        document.getElementById('chatAttachStrip').classList.add('show');
+        updateChatCostBtn();
+      };
+      r.readAsDataURL(file);
+    }
+
+    async function onChatPdf(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      toast(T('t_reading_pdf'));
+      try {
+        let extracted = '';
+        const nameLower = file.name.toLowerCase();
+        if (nameLower.endsWith('.pdf') && window.pdfjsLib) {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const pages = Math.min(pdf.numPages, 20);
+          for (let i = 1; i <= pages; i++) {
+            const page = await pdf.getPage(i);
+            const txt = await page.getTextContent();
+            extracted += `\n--- Page ${i} ---\n` + txt.items.map(it => it.str).join(' ');
+          }
+        } else if (nameLower.endsWith('.docx') && window.mammoth) {
+          const buf = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: buf });
+          extracted = res.value || '';
+        } else {
+          extracted = await file.text();
+        }
+        state.chatPdfText = extracted.trim() || `[Document: ${file.name}]`;
+        state.chatPdfName = file.name;
+        document.getElementById('chatPhotoThumb').style.display = 'none';
+        document.getElementById('chatAttachLabel').textContent = `📂 ${file.name} (+4 pts)`;
+        document.getElementById('chatAttachStrip').classList.add('show');
+        updateChatCostBtn();
+        toast(T('t_doc_ok'));
+      } catch {
+        toast(T('t_pdf_err'));
+      }
+    }
+
+    function toggleCreatePdfMode(forceVal = null) {
+      state.chatCreatePdf = forceVal !== null ? forceVal : !state.chatCreatePdf;
+      const btn = document.getElementById('btnCreatePdfToggle');
+      btn.style.borderColor = state.chatCreatePdf ? 'var(--gold)' : 'var(--border)';
+      btn.style.color = state.chatCreatePdf ? 'var(--gold)' : 'var(--text)';
+      updateChatCostBtn();
+    }
+
+    function presetPdfPrompt(kind) {
+      toggleCreatePdfMode(true);
+      const el = document.getElementById('chatInput');
+      if (kind === 'resume') {
+        el.value = state.lang === 'pt'
+          ? 'Crie um currículo profissional bem estruturado para: [Nome, Cargo, Experiência, Habilidades].'
+          : 'Create a clean, well-structured professional resume for: [Name, Role, Experience, Skills].';
+      } else {
+        el.value = state.lang === 'pt'
+          ? 'Crie um modelo de contrato simples de prestação de serviços com cláusulas de valor, prazo e assinatura.'
+          : 'Create a clean service agreement template with payment terms, timeline, and signature blocks.';
+      }
+      el.focus();
+    }
+
+    function startVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast(T('t_voice_unsupported'));
+      const rec = new SR();
+      rec.lang = state.lang === 'pt' ? 'pt-BR' : 'en-US';
+      rec.interimResults = false;
+      toast(T('t_voice_on'));
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        const el = document.getElementById('chatInput');
+        el.value = (el.value ? el.value + ' ' : '') + transcript;
+        el.focus();
+      };
+      rec.start();
+    }
+
+    function buildPdfDataUrl(title, bodyText) {
+      if (!window.jspdf?.jsPDF) return null;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const margin = 48;
+      const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // Header bar
+      doc.setFillColor(13, 15, 24);
+      doc.rect(0, 0, doc.internal.pageSize.getWidth(), 64, 'F');
+      doc.setTextColor(0, 255, 204);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('VANTIVO AI // DOCUMENT', margin, 38);
+
+      doc.setTextColor(20, 24, 36);
+      doc.setFontSize(15);
+      const cleanTitle = (title || 'Document').slice(0, 72);
+      doc.text(cleanTitle, margin, 96);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      const cleanBody = String(bodyText || '').replace(/\*\*/g, '').replace(/```/g, '');
+      const lines = doc.splitTextToSize(cleanBody, maxWidth);
+
+      let y = 124;
+      for (const line of lines) {
+        if (y > pageHeight - 54) {
+          doc.addPage();
+          y = 54;
+        }
+        doc.text(line, margin, y);
+        y += 16;
+      }
+      return doc.output('datauristring');
+    }
+
+    function exportMsgAsPdf(idx) {
+      const m = currentChat().messages[idx];
+      if (!m) return;
+      if (!spendLocal(4)) return;
+      const body = m.i18nKey ? T(m.i18nKey) : (m.text || '');
+      const pdfUrl = buildPdfDataUrl('Vantivo AI Document', body);
+      if (!pdfUrl) return;
+      m.pdfUrl = pdfUrl;
+      persist('vantivo_chats_v61', state.chats);
+      renderChatMessages();
+      toast(T('t_pdf_created'));
+    }
+
+    function clearChatAttachments() {
+      state.chatPhoto = null; state.chatPdfText = null; state.chatPdfName = null;
+      document.getElementById('chatPhotoInput').value = '';
+      document.getElementById('chatPdfInput').value = '';
+      document.getElementById('chatAttachStrip').classList.remove('show');
+      updateChatCostBtn();
+    }
+
+    function fillChat(txt) { const el = document.getElementById('chatInput'); el.value = txt; el.focus(); }
+    function onChatKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } }
+
+    function renderMd(txt) {
+      return esc(txt)
+        .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderChatHistory() {
+      document.getElementById('chatHistoryList').innerHTML = state.chats.map(c => `
+        <button class="btn-ghost" style="justify-content:space-between; width:100%; ${c.id === state.activeChatId ? 'border-color:var(--accent); color:var(--accent);' : ''}" onclick="state.activeChatId='${c.id}'; renderChatHistory(); renderChatMessages();">
+          <span style="overflow:hidden; text-overflow:ellipsis;">${esc(c.title || T(c.titleKey || 'new_chat'))}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chatBox');
+      const chat = currentChat();
+      box.innerHTML = chat.messages.map((m, idx) => {
+        const body = m.i18nKey ? T(m.i18nKey) : m.text;
+        return `
+        <div class="msg ${m.role}">
+          <div class="msg-head">
+            <span>${m.role === 'user' ? esc(userDisplayName()) : 'ChatGPT Luna' + (m.tag ? ' • ' + m.tag : '')}</span>
+            <span>${m.time || ''}</span>
+          </div>
+          ${m.thought ? `<details class="thought-box"><summary>${T('thinking_process')}</summary><div style="margin-top:6px;">${renderMd(m.thought)}</div></details>` : ''}
+          <div>${renderMd(body)}</div>
+          ${m.image ? `<img class="msg-photo" src="${m.image}" alt="Attachment">` : ''}
+          ${m.pdfUrl ? `<div style="margin-top:8px;"><a class="btn-primary btn-gold" style="padding:6px 12px; font-size:0.75rem; text-decoration:none;" href="${m.pdfUrl}" download="vantivo-doc-${idx}.pdf">${T('download_pdf_ready')}</a></div>` : ''}
+          ${m.role === 'ai' ? `
+            <div class="msg-actions">
+              <button class="btn-ghost" style="padding:4px 9px; font-size:0.71rem;" onclick="copyChatMsg(${idx})">${T('copy_msg')}</button>
+              <button class="btn-ghost" style="padding:4px 9px; font-size:0.71rem;" onclick="exportMsgAsPdf(${idx})">${T('save_as_pdf')}</button>
+              <button class="btn-ghost" style="padding:4px 9px; font-size:0.71rem;" onclick="sendChatMsgToStudio(${idx})">${T('send_to_studio')}</button>
+            </div>
+          ` : ''}
+        </div>
+      `;}).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    
+    function copyChatMsg(idx) {
+      const m = currentChat().messages[idx];
+      if (!m) return;
+      navigator.clipboard.writeText(m.i18nKey ? T(m.i18nKey) : (m.text || ''));
+      toast(T('t_msg_copied'));
+    }
+
+    function sendChatMsgToStudio(idx) {
+      const m = currentChat().messages[idx];
+      if (!m) return;
+      const txt = (m.i18nKey ? T(m.i18nKey) : (m.text || '')).replace(/\*\*/g, '').trim();
+      document.getElementById('studioPrompt').value = txt;
+      go('studio');
+      toast(T('t_sent_studio'));
+    }
+
+    function renderStudioPresets() {
+      const el = document.getElementById('studioPresets');
+      if (!el) return;
+      el.innerHTML = STUDIO_PRESETS.map(p => `
+        <button class="btn-ghost" style="padding:5px 9px; font-size:0.72rem;" onclick="applyStudioPreset('${p.id}')">${state.lang === 'pt' ? p.pt : p.en}</button>
+      `).join('');
+    }
+
+    function applyStudioPreset(id) {
+      const p = STUDIO_PRESETS.find(x => x.id === id);
+      if (!p) return;
+      if (p.mode) setStudioMode(p.mode);
+      if (p.engine) setStudioEngine(p.engine);
+      if (p.trans) document.getElementById('seedreamTransparent').checked = true;
+      document.getElementById('studioPrompt').value = state.lang === 'pt' ? p.pPt : p.pEn;
+      toast(T('t_prompt_loaded'));
+    }
+
+    function clearChat() {
+      const c = currentChat();
+      c.messages = [c.messages[0]];
+      persist('vantivo_chats_v61', state.chats);
+      renderChatMessages();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text && !state.chatPhoto && !state.chatPdfText) return;
+
+      if (text.toLowerCase().startsWith('/img')) {
+        const isGpt = text.toLowerCase().includes('gpt');
+        const is2k = text.toLowerCase().includes('2k');
+        const prompt = text.replace(/^\/img\s*(nano|gpt)?\s*(1k|2k)?/i, '').trim() || 'Neon futuristic artwork';
+        const engine = isGpt ? 'gpt-image' : 'nano-banana-2.1';
+        const res = is2k ? '2k' : '1k';
+        const cost = IMG_PRICING[engine].create[res];
+        if (!spendLocal(cost)) return;
+
+        const c = currentChat();
+        c.messages.push({ role: 'user', text, time: nowStr() });
+        input.value = '';
+        renderChatMessages();
+
+        const imgUrl = await callImageAPI(engine, 'create', res, '1:1', prompt, null);
+        c.messages.push({ role: 'ai', tag: `${engine === 'gpt-image' ? 'GPT' : 'Nano Banana 2.1'} ${res.toUpperCase()}`, text: prompt, image: imgUrl, time: nowStr() });
+        addGalleryItem({ engine, mode: 'create', res, ratio: '1:1', prompt, url: imgUrl });
+        persist('vantivo_chats_v61', state.chats);
+        renderChatMessages();
+        return;
+      }
+
+      const cost = getChatCost();
+      if (!spendLocal(cost)) return;
+
+      const c = currentChat();
+      if (!c.title && text) c.title = text.slice(0, 26);
+
+      const photo = state.chatPhoto;
+      const pdfText = state.chatPdfText;
+      const pdfName = state.chatPdfName;
+      const wantPdf = state.chatCreatePdf || /(gerar pdf|criar pdf|em pdf|generate pdf|create pdf|make a pdf)/i.test(text);
+      const userLabel = text || (pdfName ? `Doc: ${pdfName}` : (state.lang === 'pt' ? 'Analisar foto' : 'Analyze photo'));
+
+      c.messages.push({ role: 'user', text: userLabel, image: photo, time: nowStr() });
+      input.value = '';
+      clearChatAttachments();
+      toggleCreatePdfMode(false);
+      const idx = c.messages.push({ role: 'ai', text: T('thinking_now'), time: nowStr() }) - 1;
+      renderChatHistory();
+      renderChatMessages();
+
+      const result = await callChatAPI(text, c.messages.slice(0, -1), state.chatMode, document.getElementById('chatPersona').value, photo, pdfText, pdfName, wantPdf);
+      const generatedPdfUrl = wantPdf ? buildPdfDataUrl(text || 'Vantivo Document', result.reply) : null;
+      c.messages[idx] = {
+        role: 'ai',
+        tag: (state.chatMode === 'think' ? (state.lang === 'pt' ? 'Pensativo' : 'Deep Think') : (state.lang === 'pt' ? 'Rápido' : 'Fast')) + (wantPdf ? ' • PDF' : ''),
+        thought: result.thought,
+        text: result.reply,
+        pdfUrl: generatedPdfUrl,
+        time: nowStr()
+      };
+      if (typeof result.newBalance === 'number') {
+        state.user.points = result.newBalance;
+        persist('vantivo_user_v61', state.user);
+        document.getElementById('hdrPoints').textContent = state.user.points;
+      }
+      persist('vantivo_chats_v61', state.chats);
+      renderChatMessages();
+    }
+
+    async function callChatAPI(message, history, mode, persona, imageBase64, pdfText, pdfName, createPdf = false) {
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sbClient) {
+          const { data } = await sbClient.auth.getSession();
+          if (data?.session?.access_token) headers['Authorization'] = `Bearer ${data.session.access_token}`;
+        }
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ message, history, mode, persona, lang: state.lang, imageBase64, pdfText, pdfName, createPdf })
+        });
+        if (r.ok) return await r.json();
+      } catch {}
+
+      await new Promise(r => setTimeout(r, 450));
+      const isPt = state.lang === 'pt';
+      let thought = mode === 'think'
+        ? (isPt
+            ? `1. Analisando pedido (${pdfName ? 'PDF' : imageBase64 ? 'Foto' : 'Texto'}).\n2. Estruturando resposta clara em português.`
+            : `1. Analyzing request (${pdfName ? 'PDF' : imageBase64 ? 'Photo' : 'Text'}).\n2. Structuring clear response in English.`)
+        : null;
+
+      let reply = isPt
+        ? `**ChatGPT Luna** (${mode === 'think' ? 'Pensativo' : 'Rápido'}):\n\n`
+        : `**ChatGPT Luna** (${mode === 'think' ? 'Deep Think' : 'Fast'}):\n\n`;
+
+      if (pdfName) {
+        reply += isPt
+          ? `📄 **PDF carregado:** \`${pdfName}\`\nTrecho extraído:\n> ${(pdfText || '').slice(0, 240)}...\n\nNa Vercel com \`WAVESPEED_API_KEY\`, a análise completa roda no servidor.`
+          : `📄 **PDF loaded:** \`${pdfName}\`\nExtracted excerpt:\n> ${(pdfText || '').slice(0, 240)}...\n\nOn Vercel with \`WAVESPEED_API_KEY\`, full analysis runs server-side.`;
+      } else if (imageBase64) {
+        reply += isPt
+          ? `📷 **Foto pronta para análise.** Em produção na Vercel, o ChatGPT Luna analisa textos, objetos e detalhes automaticamente.`
+          : `📷 **Photo ready for analysis.** On Vercel production, ChatGPT Luna inspects text, objects, and details automatically.`;
+      } else {
+        reply += isPt
+          ? `Recebi: *"${message}"*.\n\nNo deploy da Vercel com \`WAVESPEED_API_KEY\`, este chat responde em tempo real com sua chave protegida.`
+          : `Received: *"${message}"*.\n\nOnce deployed on Vercel with \`WAVESPEED_API_KEY\`, this chat responds in real time with your API key hidden server-side.`;
+      }
+      return { reply, thought };
+    }
+
+    // ===== 1K / 2K STUDIO =====
+    function setStudioMode(m) {
+      state.studioMode = m;
+      document.getElementById('btnModeCreate').classList.toggle('active', m === 'create');
+      document.getElementById('btnModeEdit').classList.toggle('active', m === 'edit');
+      document.getElementById('studioEditBox').style.display = m === 'edit' ? 'block' : 'none';
+      updateStudioUI();
+    }
+
+    function setStudioEngine(eng) {
+      state.studioEngine = eng;
+      document.getElementById('engNano').className = 'pick-card' + (eng === 'nano-banana-2.1' ? ' active-gold' : '');
+      document.getElementById('engGpt').className = 'pick-card' + (eng === 'gpt-image' ? ' active' : '');
+      document.getElementById('engSeedream').className = 'pick-card' + (eng === 'seedream-5.5' ? ' active' : '');
+      document.getElementById('seedreamTransRow').style.display = eng === 'seedream-5.5' ? 'flex' : 'none';
+      updateStudioUI();
+    }
+
+    function setStudioRes(r) {
+      state.studioRes = r;
+      document.getElementById('res1k').classList.toggle('active', r === '1k');
+      document.getElementById('res2k').classList.toggle('active', r === '2k');
+      updateStudioUI();
+    }
+
+    function setStudioRatio(btn) {
+      document.querySelectorAll('#ratioGroup .pick-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.studioRatio = btn.dataset.ratio;
+      updateStudioUI();
+    }
+
+    function updateStudioUI() {
+      const m = state.studioMode, r = state.studioRes, e = state.studioEngine;
+      const cost = IMG_PRICING[e][m][r];
+      const compareCost = IMG_PRICING['nano-banana-2.1'][m][r] + IMG_PRICING['gpt-image'][m][r];
+
+      document.getElementById('promptFieldLabel').textContent = m === 'edit' ? T('prompt_edit') : T('prompt_create');
+      document.getElementById('nanoPriceSub').textContent = `1K: ${IMG_PRICING['nano-banana-2.1'][m]['1k']} • 2K: ${IMG_PRICING['nano-banana-2.1'][m]['2k']}`;
+      document.getElementById('gptPriceSub').textContent = `1K: ${IMG_PRICING['gpt-image'][m]['1k']} • 2K: ${IMG_PRICING['gpt-image'][m]['2k']}`;
+      document.getElementById('seedreamPriceSub').textContent = `1K: ${IMG_PRICING['seedream-5.5'][m]['1k']} • 2K: ${IMG_PRICING['seedream-5.5'][m]['2k']}`;
+      document.getElementById('studioCostTag').textContent = `${cost} pts`;
+      document.getElementById('studioDimLabel').textContent = IMG_DIMS[r][state.studioRatio];
+      renderStudioPresets();
+
+      const verb = m === 'edit' ? T('verb_edit') : T('verb_create');
+      const icon = e === 'nano-banana-2.1' ? '🍌' : (e === 'seedream-5.5' ? '🌊' : '🟢');
+      const btn = document.getElementById('studioGenBtn');
+      btn.className = e === 'nano-banana-2.1' ? 'btn-primary btn-gold' : 'btn-primary';
+      btn.textContent = `${icon} ${verb} ${r.toUpperCase()} • ${cost} pts`;
+      document.getElementById('studioCompareBtn').textContent = `⚡ ${T('compare_btn')} (${r.toUpperCase()}) • ${compareCost} pts`;
+    }
+
+    function onStudioRefFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.studioRef = r.result;
+        document.getElementById('studioRefImg').src = r.result;
+        document.getElementById('studioRefWrap').style.display = 'flex';
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearStudioRef() {
+      state.studioRef = null;
+      document.getElementById('studioRefFile').value = '';
+      document.getElementById('studioRefWrap').style.display = 'none';
+    }
+
+    function boostPrompt() {
+      const el = document.getElementById('studioPrompt');
+      const v = el.value.trim();
+      if (state.lang === 'pt') {
+        el.value = v
+          ? `${v}, iluminação cinematográfica, texturas ultra nítidas, cores vibrantes, composição limpa`
+          : 'Retrato futurista cinematográfico com luz neon ciano e rosa, detalhes ultra nítidos';
+      } else {
+        el.value = v
+          ? `${v}, cinematic lighting, ultra-sharp textures, balanced colors, clean composition`
+          : 'Futuristic cinematic portrait with cyan and pink neon lighting, ultra-sharp details';
+      }
+      toast(T('t_boost_ok'));
+    }
+
+    function updateBaSlider(val) {
+      document.getElementById('baAfterImg').style.clipPath = `inset(0 0 0 ${val}%)`;
+      document.getElementById('baDivider').style.left = val + '%';
+      document.getElementById('baHandle').style.left = val + '%';
+    }
+
+    function showBeforeAfter(beforeUrl, afterUrl) {
+      document.getElementById('baBeforeImg').src = beforeUrl;
+      document.getElementById('baAfterImg').src = afterUrl;
+      document.getElementById('baContainer').style.display = 'block';
+      updateBaSlider(50);
+    }
+
+    async function runStudio(compareBoth) {
+      const prompt = document.getElementById('studioPrompt').value.trim();
+      if (!prompt) return toast(T('t_prompt_req'));
+      if (state.studioMode === 'edit' && !state.studioRef) return toast(T('t_img_req'));
+
+      const engines = compareBoth ? ['nano-banana-2.1', 'gpt-image'] : [state.studioEngine];
+      const totalCost = engines.reduce((s, eng) => s + IMG_PRICING[eng][state.studioMode][state.studioRes], 0);
+      if (!spendLocal(totalCost)) return;
+
+      const btn = document.getElementById('studioGenBtn');
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = T('rendering');
+
+      try {
+        let lastUrl = null;
+        for (const eng of engines) {
+          lastUrl = await callImageAPI(eng, state.studioMode, state.studioRes, state.studioRatio, prompt, state.studioRef);
+          addGalleryItem({
+            engine: eng, mode: state.studioMode, res: state.studioRes, ratio: state.studioRatio,
+            prompt, url: lastUrl, beforeUrl: state.studioMode === 'edit' ? state.studioRef : null
+          });
+        }
+        if (state.studioMode === 'edit' && state.studioRef && lastUrl) showBeforeAfter(state.studioRef, lastUrl);
+        toast(T('t_done'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    }
+
+    async function callImageAPI(engine, mode, resolution, ratio, prompt, refImageBase64) {
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sbClient) {
+          const { data } = await sbClient.auth.getSession();
+          if (data?.session?.access_token) headers['Authorization'] = `Bearer ${data.session.access_token}`;
+        }
+        const r = await fetch('/api/image', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ engine, mode, resolution, ratio, prompt, transparent: engine === 'seedream-5.5' && !!document.getElementById('seedreamTransparent')?.checked, lang: state.lang, refImageBase64 })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (typeof d.newBalance === 'number') {
+            state.user.points = d.newBalance;
+            persist('vantivo_user_v61', state.user);
+            document.getElementById('hdrPoints').textContent = state.user.points;
+          }
+          if (d.imageUrl) return d.imageUrl;
+        }
+      } catch {}
+
+      await new Promise(r => setTimeout(r, 550));
+      return makePreviewCanvas(engine, mode, resolution, ratio, prompt);
+    }
+
+    function makePreviewCanvas(engine, mode, resolution, ratio, prompt) {
+      const c = document.createElement('canvas');
+      c.width = 768; c.height = 768;
+      const ctx = c.getContext('2d');
+      const isNano = engine === 'nano-banana-2.1';
+      const g = ctx.createLinearGradient(0, 0, 768, 768);
+      g.addColorStop(0, isNano ? '#110f24' : '#06191a');
+      g.addColorStop(1, isNano ? '#3d220a' : '#2a0b24');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 768, 768);
+
+      const orb = ctx.createRadialGradient(220, 240, 20, 220, 240, 340);
+      orb.addColorStop(0, isNano ? 'rgba(255,213,79,0.55)' : 'rgba(0,255,204,0.55)');
+      orb.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb; ctx.fillRect(0, 0, 768, 768);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(36, 540, 696, 184);
+      ctx.strokeStyle = isNano ? '#ffd54f' : '#00ffcc'; ctx.lineWidth = 3; ctx.strokeRect(36, 540, 696, 184);
+
+      ctx.fillStyle = isNano ? '#ffd54f' : '#00ffcc';
+      ctx.font = 'bold 26px system-ui';
+      ctx.fillText(`${isNano ? 'NANO BANANA 2.1' : 'GPT IMAGE'} • ${mode.toUpperCase()} ${resolution.toUpperCase()} (${ratio})`, 58, 595);
+      ctx.fillStyle = '#fff'; ctx.font = '20px system-ui';
+      ctx.fillText(prompt.slice(0, 52), 58, 642);
+      ctx.fillStyle = '#9aa3b8'; ctx.font = '16px system-ui';
+      ctx.fillText(state.lang === 'pt'
+        ? 'Preview local • Conecte na Vercel com WAVESPEED_API_KEY'
+        : 'Local preview • Deploy on Vercel with WAVESPEED_API_KEY', 58, 690);
+      return c.toDataURL('image/png');
+    }
+
+    function addGalleryItem(item) {
+      state.gallery.unshift({ ...item, id: 'g_' + Date.now() + Math.random() });
+      if (state.gallery.length > 20) state.gallery.pop();
+      persist('vantivo_gallery_v6', state.gallery);
+      renderGallery();
+    }
+
+    function clearGallery() { state.gallery = []; persist('vantivo_gallery_v6', []); renderGallery(); }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      document.getElementById('galCount').textContent = state.gallery.length;
+      document.getElementById('galleryEmpty').style.display = state.gallery.length ? 'none' : 'block';
+      grid.innerHTML = state.gallery.map((g, i) => `
+        <div class="gal-item">
+          <div class="gal-thumb">
+            <img src="${g.url}" alt="Creation">
+            <span class="tag tag-gold" style="position:absolute; top:8px; left:8px; background:rgba(0,0,0,0.78);">
+              ${g.engine === 'nano-banana-2.1' ? '🍌 Nano' : (g.engine === 'seedream-5.5' ? '🌊 Seedream' : '🟢 GPT')} • ${g.res.toUpperCase()}
+            </span>
+          </div>
+          <div class="gal-body">
+            <div class="gal-prompt">${esc(g.prompt)}</div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <a class="btn-ghost" style="padding:4px 8px; font-size:0.7rem; text-decoration:none;" href="${g.url}" download="vantivo-${g.res}-${i}.png">⬇️</a>
+              <button class="btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="postFromGallery(${i})">📢 Feed</button>
+              <button class="btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="editFromGallery(${i})">✏️ ${T('verb_edit')}</button>
+              ${g.beforeUrl ? `<button class="btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="showBeforeAfter(state.gallery[${i}].beforeUrl, state.gallery[${i}].url)">⇄</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editFromGallery(i) {
+      const g = state.gallery[i];
+      setStudioMode('edit');
+      state.studioRef = g.url;
+      document.getElementById('studioRefImg').src = g.url;
+      document.getElementById('studioRefWrap').style.display = 'flex';
+      document.getElementById('studioPrompt').value = g.prompt;
+      toast(T('t_edit_loaded'));
+    }
+
+    function postFromGallery(i) {
+      const g = state.gallery[i];
+      state.posts.unshift({
+        id: 'p_' + Date.now(), author: userDisplayName(), handle: userDisplayHandle(),
+        badge: state.user.tier !== 'free' ? '💎 ' + state.user.tier.toUpperCase() : '',
+        text: g.prompt, image: g.url, prompt: g.prompt,
+        engineTag: `${g.engine === 'nano-banana-2.1' ? '🍌 Nano Banana 2.1' : '🟢 GPT Image'} • ${g.res.toUpperCase()}`,
+        likes: 0, liked: false, time: state.lang === 'pt' ? 'Agora' : 'Now'
+      });
+      persist('vantivo_posts_v61', state.posts);
+      go('feed'); renderFeed(); toast(T('t_posted'));
+    }
+
+    // ===== FEED & SOCIAL =====
+    function onPostFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.postDraftImg = r.result;
+        document.getElementById('postImgPreview').src = r.result;
+        document.getElementById('postImgPreviewWrap').style.display = 'flex';
+      };
+      r.readAsDataURL(f);
+    }
+
+    function pickLatestGalleryForPost() {
+      if (!state.gallery.length) return toast(T('t_create_first'));
+      state.postDraftImg = state.gallery[0].url;
+      document.getElementById('postImgPreview').src = state.postDraftImg;
+      document.getElementById('postImgPreviewWrap').style.display = 'flex';
+    }
+
+    function clearPostImg() { state.postDraftImg = null; document.getElementById('postImgPreviewWrap').style.display = 'none'; }
+
+    function publishPost() {
+      const text = document.getElementById('postText').value.trim();
+      if (!text && !state.postDraftImg) return toast(T('t_post_empty'));
+      state.posts.unshift({
+        id: 'p_' + Date.now(), author: userDisplayName(), handle: userDisplayHandle(),
+        badge: state.user.tier !== 'free' ? '💎 ' + state.user.tier.toUpperCase() : '',
+        text, image: state.postDraftImg, likes: 0, liked: false, time: state.lang === 'pt' ? 'Agora' : 'Now'
+      });
+      document.getElementById('postText').value = '';
+      clearPostImg();
+      persist('vantivo_posts_v61', state.posts);
+      renderFeed(); toast(T('t_posted'));
+    }
+
+    function setFeedFilter(f) {
+      state.feedFilter = f;
+      document.getElementById('feedTabAll').style.borderColor = f === 'all' ? 'var(--accent)' : 'var(--border)';
+      document.getElementById('feedTabFollowing').style.borderColor = f === 'following' ? 'var(--accent)' : 'var(--border)';
+      renderFeed();
+    }
+
+    function toggleFollow(handle) {
+      const idx = state.following.indexOf(handle);
+      if (idx >= 0) state.following.splice(idx, 1);
+      else state.following.push(handle);
+      persist('vantivo_following_v6', state.following);
+      renderCreators(); renderFeed();
+    }
+
+    function toggleLike(id) {
+      const p = state.posts.find(x => x.id === id); if (!p) return;
+      p.liked = !p.liked; p.likes += p.liked ? 1 : -1;
+      persist('vantivo_posts_v61', state.posts); renderFeed();
+    }
+
+    function reusePrompt(prompt) {
+      document.getElementById('studioPrompt').value = prompt;
+      setStudioMode('create'); go('studio'); toast(T('t_prompt_loaded'));
+    }
+
+    function renderFeed() {
+      const myH = userDisplayHandle();
+      const list = state.feedFilter === 'following'
+        ? state.posts.filter(p => state.following.includes(p.handle) || p.handle === myH)
+        : state.posts;
+
+      document.getElementById('feedList').innerHTML = list.length ? list.map(p => {
+        const body = p.i18nKey ? T(p.i18nKey) : p.text;
+        return `
+        <div class="post-card">
+          <div class="post-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar">${esc((p.author || 'U')[0])}</div>
+              <div>
+                <strong>${esc(p.author)}</strong> ${p.badge ? `<span class="tag tag-gold">${esc(p.badge)}</span>` : ''}
+                <div style="font-size:0.74rem; color:var(--text-muted);">${esc(p.handle)} • ${esc(p.time)}</div>
+              </div>
+            </div>
+            ${p.handle !== myH ? `<button class="btn-ghost" style="padding:5px 10px; font-size:0.74rem;" onclick="toggleFollow('${esc(p.handle)}')">${state.following.includes(p.handle) ? T('following') : T('follow')}</button>` : ''}
+          </div>
+          ${body ? `<p style="font-size:0.9rem; line-height:1.5; margin-bottom:8px;">${esc(body)}</p>` : ''}
+          ${p.engineTag ? `<div style="margin-bottom:6px;"><span class="tag tag-accent">${esc(p.engineTag)}</span></div>` : ''}
+          ${p.image ? `<img class="post-img" src="${p.image}" alt="Post">` : ''}
+          <div class="post-actions">
+            <button class="btn-ghost" style="font-size:0.76rem; ${p.liked ? 'color:var(--accent-2); border-color:var(--accent-2);' : ''}" onclick="toggleLike('${p.id}')">❤️ ${p.likes}</button>
+            ${p.prompt ? `<button class="btn-ghost" style="font-size:0.76rem;" onclick="reusePrompt(\`${esc(p.prompt)}\`)">${T('use_prompt')}</button>` : ''}
+          </div>
+        </div>
+      `;}).join('') : `<div class="card" style="text-align:center; color:var(--text-muted);">${T('no_posts')}</div>`;
+    }
+
+    function renderCreators() {
+      document.getElementById('creatorsList').innerHTML = DEMO_CREATORS.map(c => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <div class="avatar" style="width:34px; height:34px; font-size:0.85rem;">${c.name[0]}</div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:800;">${c.name}</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">${c.handle}</div>
+            </div>
+          </div>
+          <button class="btn-ghost" style="padding:4px 9px; font-size:0.72rem;" onclick="toggleFollow('${c.handle}')">${state.following.includes(c.handle) ? T('following') : T('follow')}</button>
+        </div>
+      `).join('');
+    }
+
+    function renderSocial() {
+      const rooms = [{ id: 'global', label: T('global_room') }, ...DEMO_CREATORS.map(c => ({ id: c.handle, label: '💬 ' + c.name }))];
+      const activeRoom = rooms.find(r => r.id === state.socialRoom) || rooms[0];
+      document.getElementById('socialRoomTitle').textContent = activeRoom.label;
+
+      document.getElementById('socialRooms').innerHTML = rooms.map(r => `
+        <button class="btn-ghost" style="justify-content:flex-start; ${state.socialRoom === r.id ? 'border-color:var(--accent); color:var(--accent);' : ''}" onclick="state.socialRoom='${r.id}'; renderSocial();">
+          ${r.label}
+        </button>
+      `).join('');
+
+      const msgs = state.socialMsgs[state.socialRoom] || [];
+      const box = document.getElementById('socialMessages');
+      box.innerHTML = msgs.map(m => `
+        <div class="msg ${m.mine ? 'user' : 'ai'}">
+          <div class="msg-head"><span>${esc(m.author)}</span><span>${m.time}</span></div>
+          <div>${esc(m.i18nKey ? T(m.i18nKey) : m.text)}</div>
+        </div>
+      `).join('') || `<div style="color:var(--text-muted); font-size:0.82rem;">${T('start_chat')}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendSocialMsg() {
+      const el = document.getElementById('socialInput');
+      const text = el.value.trim(); if (!text) return;
+      state.socialMsgs[state.socialRoom] = state.socialMsgs[state.socialRoom] || [];
+      state.socialMsgs[state.socialRoom].push({ author: userDisplayName(), text, time: nowStr(), mine: true });
+      el.value = '';
+      persist('vantivo_social_v61', state.socialMsgs);
+      renderSocial();
+    }
+
+    // ===== MIZUKI PACKAGES & CHECKOUT =====
+    function renderPackages() {
+      const loc = state.lang === 'pt' ? 'pt-BR' : 'en-US';
+      document.getElementById('packagesGrid').innerHTML = MIZUKI_PACKAGES.map(p => `
+        <div class="pkg-card ${p.popular ? 'popular' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1rem;">${p.icon} ${p.name}</strong>
+            ${p.popular ? `<span class="tag tag-accent">${T('most_popular')}</span>` : ''}
+          </div>
+          <div class="pkg-price">${formatPkgPrice(p)}</div>
+          <div class="pkg-pts">⚡ ${p.points.toLocaleString(loc)} ${T('points_word')}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); flex:1;">${I18N[state.lang].pkg_perks[p.id]}</div>
+          <button class="btn-primary ${p.popular ? '' : 'btn-gold'}" onclick="openCheckout('${p.id}')">${T('choose_pack')}</button>
+        </div>
+      `).join('');
+    }
+
+    function openCheckout(pkgId) {
+      const p = MIZUKI_PACKAGES.find(x => x.id === pkgId);
+      const loc = state.lang === 'pt' ? 'pt-BR' : 'en-US';
+      state.checkoutPkg = p;
+      document.getElementById('chkTitle').textContent = `${p.icon} ${p.name}`;
+      document.getElementById('chkSummary').textContent = `${formatPkgPrice(p)} • ${p.points.toLocaleString(loc)} ${T('points_word')}`;
+      document.getElementById('chkSkuLabel').textContent = `Google Play SKU: ${p.sku}`;
+      document.getElementById('chkPixDisplay').value = state.config.pixKey || '';
+      openModal('checkoutModal');
+    }
+
+    function copyPixKey() {
+      navigator.clipboard.writeText(document.getElementById('chkPixDisplay').value);
+      toast(T('t_pix_copied'));
+    }
+
+    async function payWithGooglePlay() {
+      const p = state.checkoutPkg; if (!p) return;
+      if ('getDigitalGoodsService' in window) {
+        try {
+          const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+          const details = await service.getDetails([p.sku]);
+          const req = new PaymentRequest(
+            [{ supportedMethods: 'https://play.google.com/billing', data: { sku: p.sku } }],
+            { total: { label: details[0].title, amount: details[0].price } }
+          );
+          const resp = await req.show();
+          const { purchaseToken } = resp.details;
+          let token = '';
+          if (sbClient) {
+            const { data } = await sbClient.auth.getSession();
+            token = data?.session?.access_token || '';
+          }
+          const ver = await fetch('/api/verify-play-purchase', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ playSku: p.sku, purchaseToken })
+          });
+          const data = await ver.json();
+          if (!ver.ok) throw new Error(data.error);
+          await service.consume(purchaseToken);
+          await resp.complete('success');
+          state.user.points = data.new_balance;
+          state.user.tier = p.tier;
+          persist('vantivo_user_v61', state.user);
+          closeModal('checkoutModal');
+          syncAllUI();
+          return toast(T('t_approved', { p: p.points }));
+        } catch (err) {
+          return toast('Google Play: ' + err.message);
+        }
+      }
+      toast(T('t_play_web_hint'));
+    }
+
+    function confirmPixOrder() {
+      const p = state.checkoutPkg; if (!p) return;
+      state.orders.unshift({
+        id: 'ord_' + Date.now(), user: userDisplayHandle(), pkgName: p.name, tier: p.tier,
+        priceLabel: formatPkgPrice(p), points: p.points, status: 'pending', time: nowStr()
+      });
+      persist('vantivo_orders_v6', state.orders);
+      closeModal('checkoutModal');
+      renderAdminOrders();
+      toast(T('t_pix_sent'));
+    }
+
+    function savePixKey() {
+      state.config.pixKey = document.getElementById('adminPixKey').value.trim();
+      persist('vantivo_cfg_v6', state.config);
+      toast(T('t_pix_saved'));
+    }
+
+    function approveOrder(id) {
+      const ord = state.orders.find(o => o.id === id);
+      if (!ord || ord.status === 'approved') return;
+      ord.status = 'approved';
+      state.user.points += ord.points;
+      state.user.tier = ord.tier;
+      persist('vantivo_orders_v6', state.orders);
+      persist('vantivo_user_v61', state.user);
+      syncAllUI();
+      toast(T('t_approved', { p: ord.points }));
+    }
+
+    function renderAdminOrders() {
+      const el = document.getElementById('adminOrdersList');
+      if (!state.orders.length) {
+        el.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">${T('no_orders')}</div>`;
+        return;
+      }
+      el.innerHTML = state.orders.map(o => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2);">
+          <div style="font-size:0.8rem;">
+            <strong>${esc(o.pkgName)}</strong> • ${esc(o.priceLabel || ('R$ ' + o.price))} (${o.points} pts) • <span style="color:var(--text-muted);">${esc(o.user)}</span>
+          </div>
+          ${o.status === 'pending'
+            ? `<button class="btn-primary" style="padding:6px 12px; font-size:0.75rem;" onclick="approveOrder('${o.id}')">${T('approve')}</button>`
+            : `<span class="tag tag-accent">${T('approved')}</span>`}
+        </div>
+      `).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>

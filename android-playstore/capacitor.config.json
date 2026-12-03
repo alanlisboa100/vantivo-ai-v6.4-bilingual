@@ -1,0 +1,12 @@
+{
+  "appId": "com.vantivo.ai",
+  "appName": "Vantivo AI",
+  "webDir": "../public",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#050508",
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Vantivo AI",
+  "short_name": "Vantivo",
+  "description": "ChatGPT Luna (Text, Photo & PDF), 1K/2K Image Studio & Creative Community — PT-BR / EN-US.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "lang": "en",
+  "categories": [
+    "productivity",
+    "photo",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

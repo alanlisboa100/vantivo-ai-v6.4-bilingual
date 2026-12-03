@@ -1,0 +1,21 @@
+{
+  "name": "vantivo-ai-app",
+  "version": "6.4.0",
+  "description": "Vantivo AI v6.4 Bilingual (PT-BR / EN-US) — ChatGPT Luna (Text, Photo, Multi-Document Reader PDF/DOCX/TXT/CSV, PDF Generator +4 pts, Voice Input), 1K/2K Studio (Nano Banana 2.1, GPT Image 2.6, Seedream 5.5), Mini Social Network, Supabase & Google Play Billing.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}
